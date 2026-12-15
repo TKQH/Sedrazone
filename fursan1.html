@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فرسان التحدي</title>
+<meta name="claude:search" content="لعبة تعليمية عربية للصف السادس بعنوان فرسان التحدي، فيها ألعاب الصياد وشد الحبل والمحقق النحوي والإملائي ومهندس الجملة ومكتبة الإعراب. يختار الطالب اسمه والفرع والدرس ثم يلعب ويجمع النقاط ويرى تقدّم زملائه. تصميم بحري ملوّن بشخصيات كرتونية وسفينة شراعية.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+/* VOICE: مغامرة بحرية مرحة لفرسان صغار، تشجيع دائم
+   IDEA: لوحة ألعاب على سطح سفينة «بلد الشراع» بين الموج واللؤلؤ
+   PICTURE: مشهد بحر وسفينة شراعية وفارس بدرع الضاد، ثم بطاقات ألعاب كأنها ألواح خشبية
+   COLOUR: أزرق البحر العميق، رمل ذهبي، أحمر مرجاني للتحدي، أخضر للنجاح
+   TYPE: Lalezar للعناوين، Tajawal للنص
+   LAYOUT: شريط علوي ثابت، شاشة واحدة في كل مرة، بطاقات كبيرة للمس */
+:root{color-scheme:light;--sea:#0a4f8a;--sea2:#0e74b8;--deep:#06325a;--sand:#f6e7c4;--sand2:#e9cf95;--gold:#f5b820;--coral:#ef4444;--ok:#16a34a;--ink:#1d2433;--card:#fffdf7;--mut:#5b6474;--br:18px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--deep);color:var(--ink);font:17px/1.6 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+select,input{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3,.disp{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.1;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[class~=who]>svg,.tm>svg{width:100%;height:100%;display:block}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;transition:filter .2s}
+.hidden{display:none!important}
+</style>
+<style>body.sz .field,body.sz #bell,body.sz #quitBtn{display:none!important}</style>
+</head>
+<body>
+<script>
+/* جسر المنصة: يعمل فقط عند فتح اللعبة داخل sedrazone */
+window.SZ=(()=>{if(window.parent===window)return null;
+ let n=0,init=null;const res={},lis={},wait=[];
+ const post=m=>window.parent.postMessage(Object.assign({sz:1},m),"*");
+ addEventListener("message",e=>{if(e.source!==window.parent)return;const m=e.data;if(!m||m.sz!==1)return;
+  if(m.t==="init"){if(!init){init=m;wait.splice(0).forEach(f=>f(m))}}
+  else if(m.t==="res"){const f=res[m.id];delete res[m.id];if(f)f(m.v)}
+  else if(m.t==="data"){const f=lis[m.id];if(f)f(m.v)}});
+ return{ready:f=>init?f(init):wait.push(f),hello:()=>post({t:"hello"}),
+  req:(m,p,b)=>new Promise(r=>{const id=++n;res[id]=r;post({t:"req",id,m,p,b:b===undefined?null:JSON.parse(JSON.stringify(b))});setTimeout(()=>{if(res[id]){delete res[id];r(null)}},12000)}),
+  listen(p,f){const id=++n;lis[id]=f;post({t:"listen",id,p});return()=>{delete lis[id];post({t:"unlisten",id})}},
+  exit:()=>post({t:"exit"}),where:w=>post({t:"where",w}),challenge:(sid,name)=>post({t:"challenge",sid,name}),match:win=>post({t:"match",win:!!win})}})();
+</script>
+
+<div id="app">
+<style>
+#bar{flex:none;height:58px;display:flex;align-items:center;gap:8px;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));background:linear-gradient(#0d5c9e,#0a4f8a);color:#fff;box-shadow:0 3px 0 #06325a;z-index:20;padding-top:env(safe-area-inset-top);height:calc(58px + env(safe-area-inset-top))}
+#bar .logo{font-family:Lalezar;font-size:24px;color:var(--gold);text-shadow:0 2px 0 #7a4b00;white-space:nowrap}
+#bar .sp{flex:1}
+.ib{height:42px;min-width:42px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;display:inline-flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap}
+.ib:hover{background:rgba(255,255,255,.24)}
+.ib svg{width:22px;height:22px}
+.ib.exit{background:var(--coral)}
+#who{font-weight:800;font-size:15px;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#94a3b8;display:inline-block}
+.dot.on{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.3)}
+#bell{position:relative}#bell b{position:absolute;top:-4px;left:-4px;background:var(--coral);border-radius:10px;font-size:12px;min-width:20px;height:20px;line-height:20px;text-align:center}
+@media(max-width:560px){#bar .logo{font-size:19px}.ib .t{display:none}}
+#stage{flex:1;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;overflow:auto;padding:18px max(14px,4vw) 28px}
+.sea-bg{background:linear-gradient(#7cc8f2 0%,#b9e4fb 38%,#2a8fd0 38.2%,#0a4f8a 100%)}
+.sand-bg{background:radial-gradient(circle at 20% 10%,#fff6dd,transparent 50%),linear-gradient(#f9eccc,#efd9a6)}
+.wrap{max-width:1100px;margin:0 auto}
+.btn{min-height:50px;padding:10px 22px;border-radius:16px;font-weight:800;font-size:18px;background:linear-gradient(#ffd34d,#f5a700);color:#4a2c00;box-shadow:0 5px 0 #b67a00,0 8px 16px rgba(0,0,0,.2);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b67a00}
+.btn.blue{background:linear-gradient(#3b8ef0,#1d5fc4);color:#fff;box-shadow:0 5px 0 #123e8f,0 8px 16px rgba(0,0,0,.2)}
+.btn.green{background:linear-gradient(#34d07a,#16a34a);color:#fff;box-shadow:0 5px 0 #0f6e33,0 8px 16px rgba(0,0,0,.2)}
+.btn.red{background:linear-gradient(#ff6b6b,#e0262b);color:#fff;box-shadow:0 5px 0 #9b1418,0 8px 16px rgba(0,0,0,.2)}
+.btn.ghost{background:#fff;color:var(--sea);box-shadow:0 5px 0 #c8d6e5}
+.btn:disabled{filter:grayscale(1);opacity:.6;cursor:not-allowed}
+.title-band{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.title-band h2{font-size:clamp(28px,5vw,42px);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.title-band p{margin:0;color:#e6f4ff;font-weight:600}
+.sand-bg .title-band h2{color:var(--deep);text-shadow:none}.sand-bg .title-band p{color:var(--mut)}
+.back{background:#fff;color:var(--sea);border-radius:12px;height:44px;padding:0 14px;font-weight:800;box-shadow:0 3px 0 #c8d6e5}
+</style>
+<header id="bar">
+  <span class="logo">فرسان التحدي</span>
+  <span class="sp"></span>
+  <span id="netDot" class="dot" title="الاتصال"></span>
+  <span id="who"></span>
+  <button class="ib" id="bell" title="الدعوات"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2.5 2.5 0 0 0 2.5-2.5h-5A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5-6.7V3.5a2 2 0 1 0-4 0v.8A7 7 0 0 0 5 11v5l-2 2v1h18v-1Z"/></svg><b id="bellN" class="hidden">0</b></button>
+  <button class="ib" id="homeBtn" title="القائمة الرئيسية"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3Z"/></svg><span class="t">الرئيسية</span></button>
+  <button class="ib" id="setBtn" title="الإعدادات"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.4-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z" transform="translate(-1 0)"/></svg></button>
+  <button class="ib exit hidden" id="gameExit" title="إنهاء اللعبة"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 17l1.4-1.4L8.8 13H20v-2H8.8l2.6-2.6L10 7l-5 5Zm-6 4h8v-2H4V5h8V3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2Z"/></svg><span class="t">خروج</span></button>
+</header>
+<main id="stage">
+
+<!-- ===== شاشة البداية ===== -->
+<style>
+#s-start{display:flex;align-items:center;justify-content:center;padding:0}
+#s-start .scene{position:absolute;inset:0;overflow:hidden}
+.sun{position:absolute;top:6%;left:8%;width:110px;height:110px;border-radius:50%;background:radial-gradient(#fff7c2,#ffd34d 55%,#f5a700);box-shadow:0 0 60px #ffd34d}
+.cloud{position:absolute;background:#fff;border-radius:50px;opacity:.9;animation:drift 40s linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:50%;height:150%;top:-60%;right:18%}.cloud::after{width:36%;height:120%;top:-40%;left:16%}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+.wave{position:absolute;left:-10%;width:120%;height:90px;bottom:0;animation:sway 6s ease-in-out infinite alternate}
+@keyframes sway{to{transform:translateX(5%)}}
+.boat{position:absolute;width:min(34vw,300px);bottom:21%;left:6%;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(8px) rotate(-2deg)}}
+.palm{position:absolute;bottom:18%;right:2%;width:min(22vw,180px)}
+.hero-card{position:relative;z-index:2;width:min(560px,94vw);background:rgba(255,253,247,.96);border-radius:28px;padding:22px 24px 26px;box-shadow:0 14px 0 rgba(6,50,90,.35),0 30px 60px rgba(0,0,0,.25);text-align:center;border:4px solid var(--sand2)}
+.hero-card .knight{width:150px;height:170px;margin:-110px auto 0;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
+.hero-card h1{font-size:clamp(44px,9vw,68px);color:var(--sea);text-shadow:0 4px 0 var(--sand2);margin-top:2px}
+.hero-card .sub{color:var(--mut);font-weight:700;margin:2px 0 16px}
+.field{display:flex;flex-direction:column;gap:6px;text-align:start;margin-bottom:14px}
+.field label{font-weight:800;color:var(--deep)}
+.sel{appearance:none;height:54px;border-radius:14px;border:3px solid var(--sand2);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5' fill='none' stroke='%230a4f8a' stroke-width='3'/%3E%3C/svg%3E") no-repeat left 14px center/22px;padding:0 16px 0 44px;font-weight:700;color:var(--ink)}
+.hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hero-actions .btn:first-child{grid-column:1/-1;font-size:22px}
+</style>
+<section class="screen" id="s-start">
+  <div class="scene sea-bg">
+    <div class="sun"></div>
+    <div class="cloud" style="top:9%;width:120px;height:36px;animation-delay:-8s"></div>
+    <div class="cloud" style="top:19%;width:90px;height:28px;animation-delay:-25s;animation-duration:55s"></div>
+    <div class="boat" id="boatArt"></div>
+    <svg class="palm" viewBox="0 0 200 260"><path d="M100 255 Q92 170 110 90" stroke="#8a5a2b" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M102 240 h14 M98 210 h14 M100 180 h14 M104 150 h12 M106 120 h10" stroke="#6b4420" stroke-width="3"/><g fill="#1f9d55"><path d="M110 90 Q60 60 10 90 Q60 70 110 96Z"/><path d="M110 90 Q160 50 196 80 Q150 70 112 96Z"/><path d="M110 88 Q90 30 50 20 Q100 40 114 92Z"/><path d="M110 88 Q140 30 180 30 Q140 50 112 94Z"/><path d="M110 92 Q70 110 40 150 Q80 110 114 98Z"/></g><circle cx="106" cy="100" r="7" fill="#7a3e12"/><circle cx="116" cy="102" r="7" fill="#8a4a18"/></svg>
+    <svg class="wave" style="bottom:12%;opacity:.55" viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 40 Q75 0 150 40 T300 40 T450 40 T600 40 T750 40 T900 40 T1050 40 T1200 40 V90 H0Z" fill="#5fb7ec"/></svg>
+    <svg class="wave" style="bottom:0;height:120px;animation-duration:8s" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 50 Q100 10 200 50 T400 50 T600 50 T800 50 T1000 50 T1200 50 V120 H0Z" fill="#0a4f8a"/></svg>
+  </div>
+  <div class="hero-card">
+    <div class="knight" id="knightArt"></div>
+    <h1>فرسان التحدي</h1>
+    <p class="sub">مغامرات النحو والإملاء و«بلد الشراع» — الصف السادس</p>
+    <div class="field"><label for="nameSel">اختر اسمك يا فارس</label><select id="nameSel" class="sel"></select></div>
+    <div class="hero-actions">
+      <button class="btn" id="goBtn">ابدأ المغامرة</button>
+      <button class="btn blue" id="progBtn">تقدّم الفرسان</button>
+      <button class="btn ghost" id="setBtn2">الإعدادات</button>
+      <button class="btn red" id="quitBtn" style="grid-column:1/-1">الخروج من اللعبة</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== اختيار الفرع والدرس واللعبة ===== -->
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
+.card{position:relative;background:var(--card);border-radius:24px;padding:18px;text-align:start;box-shadow:0 7px 0 rgba(0,0,0,.18),0 14px 26px rgba(0,0,0,.15);border:3px solid transparent;transition:transform .12s;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.card:hover{transform:translateY(-4px);border-color:var(--gold)}
+.card .art{height:130px;display:flex;align-items:center;justify-content:center;border-radius:16px;margin-bottom:6px;overflow:hidden}
+.card .art svg{height:126px;width:auto}
+.card h3{font-size:26px;color:var(--deep)}
+.card p{margin:0;color:var(--mut);font-weight:600;font-size:15px}
+.card .tag{position:absolute;top:12px;left:12px;background:var(--deep);color:#fff;border-radius:20px;padding:2px 10px;font-size:13px;font-weight:800}
+.card.locked{opacity:.55}
+.lesson-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.lesson{background:var(--card);border-radius:18px;padding:16px 18px;font-weight:800;font-size:19px;color:var(--deep);text-align:start;box-shadow:0 5px 0 rgba(0,0,0,.18);display:flex;align-items:center;gap:12px;min-height:72px}
+.lesson .n{flex:none;width:40px;height:40px;border-radius:12px;background:var(--sea);color:#fff;display:grid;place-items:center;font-family:Lalezar;font-size:20px}
+.lesson small{display:block;color:var(--mut);font-weight:600;font-size:13px}
+.lesson.all{background:linear-gradient(#ffd34d,#f5a700);color:#4a2c00}.lesson.all .n{background:#4a2c00}
+</style>
+<section class="screen sea-bg hidden" id="s-branch"><div class="wrap">
+  <div class="title-band"><button class="back" data-back>رجوع</button><div><h2>اختر الفرع</h2><p>أين ستخوض تحدّيك اليوم؟</p></div></div>
+  <div class="cards" id="branchCards"></div>
+</div></section>
+<section class="screen sea-bg hidden" id="s-lesson"><div class="wrap">
+  <div class="title-band"><button class="back" data-back>رجوع</button><div><h2 id="lessonTitle">اختر الدرس</h2><p>اختر درسًا أو العب بجميع الدروس</p></div></div>
+  <div class="lesson-list" id="lessonList"></div>
+</div></section>
+<section class="screen sea-bg hidden" id="s-games"><div class="wrap">
+  <div class="title-band"><button class="back" data-back>رجوع</button><div><h2>اختر اللعبة</h2><p id="gamesSub"></p></div></div>
+  <div class="cards" id="gameCards"></div>
+</div></section>
+
+<!-- ===== لعبة الصياد ===== -->
+<style>
+#s-hunter{padding:0;background:linear-gradient(#8fd3ff,#d6f0ff 46%,#5fb7ec 46.3%,#2a8fd0 58%,#f4e2b4 58.3%,#e8cc8a)}
+#s-hunter .hdhow{position:absolute;top:calc(46% - 92px);right:12%;width:130px;opacity:.9;animation:bob 5s ease-in-out infinite}
+#s-hunter .hpalm{position:absolute;bottom:14%;left:2%;width:110px;opacity:.95}
+#hCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;top:10px;inset-inline:10px;display:flex;gap:8px;align-items:center;z-index:3;flex-wrap:wrap;pointer-events:none}
+.pill{background:rgba(255,255,255,.92);border-radius:14px;padding:6px 12px;font-weight:800;color:var(--deep);box-shadow:0 3px 0 rgba(0,0,0,.15);display:flex;align-items:center;gap:6px}
+.hearts span{font-size:20px;color:#e0262b}.hearts span.off{color:#cbd5e1}
+.qbox{position:absolute;top:58px;inset-inline:10px;z-index:3;background:rgba(255,253,247,.97);border-radius:18px;padding:12px 16px;text-align:center;font-weight:800;font-size:clamp(18px,3.4vw,24px);color:var(--deep);box-shadow:0 5px 0 rgba(0,0,0,.18);border:3px solid var(--gold);pointer-events:none}
+.qbox small{display:block;font-size:13px;color:var(--mut);font-weight:700}
+.toast{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);font-family:Lalezar;font-size:44px;z-index:6;pointer-events:none;animation:pop .9s ease-out forwards;text-shadow:0 3px 0 rgba(0,0,0,.25);white-space:nowrap}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+.ctl{position:absolute;bottom:12px;z-index:4;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.85);font-size:30px;font-weight:900;color:var(--deep);box-shadow:0 4px 0 rgba(0,0,0,.2)}
+#hL{left:12px}#hR{right:12px}
+@media(hover:hover) and (pointer:fine){.ctl{display:none}}
+.hhint{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);z-index:3;background:rgba(255,255,255,.9);border:2px solid var(--ink);border-radius:12px;padding:2px 12px;font-weight:800;font-size:14px;pointer-events:none;animation:fadeout 5s forwards}@keyframes fadeout{80%{opacity:1}100%{opacity:0}}
+</style>
+<section class="screen hidden" id="s-hunter">
+  <div class="hdhow" id="hDhow"></div>
+  <canvas id="hCanvas"></canvas>
+  <div class="hud"><span class="pill">⭐ <b id="hScore">0</b></span><span class="pill hearts" id="hLives"></span><span class="pill">المستوى <b id="hLvl">1</b></span><span class="pill">✔ <b id="hCount">0</b>/<b id="hTot">0</b></span></div>
+  <div class="qbox" id="hQ"></div>
+  <div class="hhint" id="hHint">المس المسار لتنقل السلة إليه — أو استعمل الأسهم</div><button class="ctl" id="hL">◀</button><button class="ctl" id="hR">▶</button>
+</section>
+
+<!-- ===== شد الحبل ===== -->
+<style>
+#s-tug{background:linear-gradient(#9ad7ff,#e4f5ff 45%,#8bc56b 45.3%,#5f9e45);padding:12px max(10px,2vw)}
+.tug-top{position:relative;height:clamp(150px,30vh,230px);max-width:1000px;margin:0 auto}
+.tug-top .field-line{position:absolute;left:50%;top:8%;bottom:0;width:6px;background:repeating-linear-gradient(#fff 0 12px,transparent 12px 22px);transform:translateX(-50%)}
+#rope{position:absolute;left:0;right:0;top:0;bottom:0;transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
+.rope-line{position:absolute;left:14%;right:14%;top:58%;height:10px;border-radius:6px;background:repeating-linear-gradient(45deg,#c98a3d 0 8px,#8a5a20 8px 14px);box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.flag{position:absolute;left:50%;top:44%;width:8px;height:40px;background:#3b2416;transform:translateX(-50%)}
+.flag::after{content:"";position:absolute;top:0;left:8px;border-left:30px solid #f5b820;border-top:12px solid transparent;border-bottom:12px solid transparent}
+.tm{position:absolute;bottom:0;width:22%;max-width:170px}
+.tm.b{right:0}.tm.r{left:0;transform:scaleX(-1)}
+.tm svg{width:100%;height:auto;display:block}
+.tm.pull svg{animation:lean .35s ease-out}
+@keyframes lean{50%{transform:rotate(-8deg) translateX(8px)}}
+.tug-q{max-width:1000px;margin:10px auto;background:var(--card);border-radius:18px;padding:12px 16px;text-align:center;font-weight:800;font-size:clamp(18px,3.4vw,25px);color:var(--deep);box-shadow:0 5px 0 rgba(0,0,0,.18);display:flex;align-items:center;gap:10px}
+.tug-q .qt{flex:1}
+.ring{flex:none;width:52px;height:52px}
+.tug-pads{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pad{border-radius:20px;padding:10px;background:rgba(255,255,255,.88);box-shadow:0 5px 0 rgba(0,0,0,.18);display:flex;flex-direction:column;gap:8px}
+.pad.b{border:4px solid #1f6feb}.pad.r{border:4px solid #e0262b}
+.pad h4{margin:0;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:17px}
+.pad h4 select{height:40px;border-radius:10px;border:2px solid #cbd5e1;max-width:62%}
+.pad .sc{font-family:Lalezar;font-size:28px}
+.pad.b .sc{color:#1f6feb}.pad.r .sc{color:#e0262b}
+.opt{min-height:52px;border-radius:14px;background:#fff;border:3px solid #dbe3ee;font-weight:800;font-size:18px;color:var(--ink);padding:6px 10px;box-shadow:0 3px 0 #dbe3ee}
+.opt:hover{border-color:var(--gold)}
+.opt.ok{background:#dcfce7;border-color:#16a34a}.opt.no{background:#fee2e2;border-color:#e0262b}
+.pad.lock .opt{opacity:.45;pointer-events:none}
+.pad .st{font-weight:700;color:var(--mut);text-align:center;min-height:24px}
+@media(max-width:600px){.opt{font-size:15px;min-height:46px}.pad{padding:8px}}
+</style>
+<section class="screen hidden" id="s-tug">
+  <div class="tug-top"><div class="field-line"></div><div id="rope"><div class="rope-line"></div><div class="flag"></div><div class="tm b" id="tmB"></div><div class="tm r" id="tmR"></div></div></div>
+  <div class="tug-q"><svg class="ring" viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" fill="#fff" stroke="#e2e8f0" stroke-width="6"/><circle id="tRing" cx="26" cy="26" r="22" fill="none" stroke="#f5b820" stroke-width="6" stroke-dasharray="138.2" stroke-dashoffset="0" transform="rotate(-90 26 26)"/><text id="tSec" x="26" y="32" text-anchor="middle" font-weight="900" font-size="16" fill="#06325a">15</text></svg><div class="qt"><small id="tNum" style="display:block;color:var(--mut);font-size:13px"></small><span id="tQ"></span></div></div>
+  <div class="tug-pads"><div class="pad b" id="padB"></div><div class="pad r" id="padR"></div></div>
+</section>
+
+<!-- ===== المحقق ===== -->
+<style>
+#s-det{background:radial-gradient(circle at 80% 0%,#3d4f6b,#1b2638 70%);color:#fff}
+.case-map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:18px;align-items:start}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px}
+.case{position:relative;background:linear-gradient(#f3e2b8,#e2c78a);color:#3b2416;border-radius:8px 18px 18px 18px;padding:18px 14px 14px;text-align:start;box-shadow:0 6px 0 #8a6a2a,0 12px 20px rgba(0,0,0,.35);min-height:150px;display:flex;flex-direction:column;gap:4px}
+.case::before{content:"";position:absolute;top:-12px;right:0;width:46%;height:16px;background:#e2c78a;border-radius:8px 8px 0 0}
+.case h3{font-size:24px}.case .st{font-weight:800;font-size:14px}
+.case.locked{filter:grayscale(.9) brightness(.7)}
+.case .stamp{position:absolute;left:10px;bottom:10px;border:3px solid #c0262b;color:#c0262b;border-radius:8px;padding:0 8px;font-weight:900;transform:rotate(-12deg);font-size:15px}
+.xpbar{height:14px;border-radius:8px;background:rgba(0,0,0,.25);overflow:hidden}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#f5b820,#ffd34d)}
+.det-side{background:rgba(255,255,255,.08);border-radius:20px;padding:14px;text-align:center}
+.det-side .who{width:170px;height:200px;margin:0 auto}
+.speech{background:#fff;color:var(--ink);border-radius:16px;padding:10px 14px;font-weight:700;position:relative;margin-top:8px}
+.det-play{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.det-head{display:flex;align-items:center;gap:12px}
+.det-head .who{width:90px;height:110px;flex:none}
+.evidence{background:#fffaf0;color:var(--ink);border-radius:18px;padding:22px 16px;box-shadow:0 8px 0 #8a6a2a;border:3px dashed #c9a94a;text-align:center;position:relative}
+.evidence .lab{position:absolute;top:-14px;right:16px;background:#c0262b;color:#fff;border-radius:8px;padding:0 10px;font-weight:900;font-size:14px}
+.words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:clamp(22px,4.4vw,32px);font-weight:800}
+.w{background:#fff;border:3px solid #e2d3a8;border-radius:14px;padding:4px 12px;min-height:50px;box-shadow:0 3px 0 #e2d3a8}
+.w:hover{border-color:#f5b820}
+.w.bad{background:#fee2e2;border-color:#e0262b;animation:shake .35s}
+.w.found{background:#fde68a;border-color:#c0262b;text-decoration:underline wavy #c0262b}
+.w.fixed{background:#dcfce7;border-color:#16a34a}
+@keyframes shake{25%{transform:translateX(5px)}75%{transform:translateX(-5px)}}
+.fix-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
+.det-hint{color:#fde68a;font-weight:700;text-align:center;min-height:26px}
+</style>
+<section class="screen hidden" id="s-det"><div class="wrap" id="detBox"></div></section>
+
+<!-- ===== خريطة القواعد ===== -->
+<style>
+#s-map{background:radial-gradient(circle,#fffaf0,#f3e2b8);}
+.mind{position:relative;max-width:1100px;margin:0 auto}
+.mind svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mind-c{margin:0 auto 18px;width:min(320px,80%);text-align:center;background:linear-gradient(#ffd34d,#f5a700);color:#4a2c00;border-radius:26px;padding:16px;font-family:Lalezar;font-size:34px;box-shadow:0 7px 0 #b67a00;position:relative;z-index:1}
+.mind-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;position:relative;z-index:1}
+.mk{background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 6px 0 rgba(0,0,0,.12);border-top:10px solid var(--c)}
+.mk h3{font-size:24px;color:var(--c);margin-bottom:6px}
+.mk ul{margin:0;padding-inline-start:20px;font-weight:600}.mk li{margin:3px 0}
+</style>
+<section class="screen hidden" id="s-map"><div class="wrap">
+  <div class="title-band"><button class="back" data-back>رجوع</button><div><h2 style="color:var(--deep);text-shadow:none" id="mapTitle">خريطة النحو</h2><p style="color:var(--mut)">جائزة حلّ القضية — احفظها وراجعها!</p></div><span class="sp" style="flex:1"></span><button class="btn blue" id="mapCopy">نسخ النص</button></div>
+  <div class="mind" id="mindBox"></div>
+</div></section>
+
+<!-- ===== مهندس الجملة ===== -->
+<style>
+#s-eng{background:linear-gradient(#cfe6ff,#eef6ff 55%,#d9c7a0 55.3%,#c4ab79)}
+.eng-play{max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:16px;align-items:start}
+.eng-board{background:var(--card);border-radius:22px;padding:16px;box-shadow:0 7px 0 rgba(0,0,0,.18)}
+.eng-hint{display:inline-block;background:#e0edff;color:var(--sea);border-radius:10px;padding:2px 12px;font-weight:800;margin-bottom:10px}
+.slots{display:flex;flex-wrap:wrap;gap:8px;min-height:72px;padding:12px;border-radius:16px;background:repeating-linear-gradient(45deg,#2b6cd4 0 14px,#2763c4 14px 28px);justify-content:center;align-items:center}
+.slot{min-width:70px;min-height:52px;border-radius:12px;border:3px dashed rgba(255,255,255,.6)}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}
+.tile{min-height:54px;padding:6px 16px;border-radius:12px;font-weight:800;font-size:clamp(19px,3.6vw,26px);background:linear-gradient(#ffe08a,#f5b820);color:#4a2c00;box-shadow:0 5px 0 #b67a00}
+.tile.used{visibility:hidden}
+.slots .tile{background:linear-gradient(#fff,#f1f5f9);color:var(--deep);box-shadow:0 4px 0 #94a3b8}
+.slots.ok .tile{background:#dcfce7;box-shadow:0 4px 0 #16a34a}.slots.no{animation:shake .35s}
+.tower{background:rgba(255,255,255,.6);border-radius:20px;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.tower .bricks{display:flex;flex-direction:column-reverse;gap:3px;width:120px;min-height:150px;justify-content:flex-start}
+.brick{height:14px;border-radius:3px;background:linear-gradient(#e0703a,#b8481c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+@media(max-width:700px){.eng-play{grid-template-columns:1fr}.tower{flex-direction:row}.tower .bricks{min-height:60px;width:90px}.tower .who{width:70px!important;height:80px!important}}
+.row-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+</style>
+<section class="screen hidden" id="s-eng"><div id="engBox"></div></section>
+
+<!-- ===== مكتبة الإعراب ===== -->
+<style>
+#s-lib{background:linear-gradient(#5b3a1e,#3b2412)}
+.shelf-wrap{max-width:980px;margin:0 auto;display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;align-items:end}
+.shelf{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:14px;padding:0 20px;min-height:300px;border-bottom:26px solid #8a5a2b;box-shadow:0 14px 0 #5b3a1e;border-radius:4px}
+.bk{position:relative;width:clamp(64px,13vw,104px);border-radius:8px 8px 4px 4px;color:#fff;font-family:Lalezar;padding:12px 6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-shadow:inset -10px 0 0 rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.4);transition:transform .15s}
+.bk:hover{transform:translateY(-10px)}
+.bk .bn{font-size:clamp(20px,4vw,30px)}.bk .bp{font-family:Tajawal;font-weight:800;font-size:13px;background:rgba(0,0,0,.25);border-radius:8px;padding:2px 6px}
+.bk .band{width:100%;height:8px;background:var(--gold);border-radius:3px}
+.bk.locked{filter:grayscale(1) brightness(.6)}.bk.locked::after{content:"🔒";position:absolute;top:44%;font-size:26px}
+.lib-page{max-width:960px;margin:0 auto;background:#fffaf0;border-radius:10px 24px 24px 10px;padding:18px;box-shadow:0 10px 0 #c9b48a,0 20px 40px rgba(0,0,0,.4);border-right:14px solid #7c3aed}
+.lib-words{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:12px 0}
+.lw{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:3px solid #e9d8a6;border-radius:16px;padding:8px 10px;min-width:110px}
+.lw.act{border-color:#7c3aed;box-shadow:0 0 0 4px rgba(124,58,237,.2)}
+.lw b{font-size:clamp(24px,4.6vw,34px)}
+.lw .tg{font-size:14px;font-weight:800;border-radius:8px;padding:1px 8px;background:#f1f5f9;color:var(--mut);min-height:24px}
+.lw .tg.set{background:#ede9fe;color:#5b21b6}
+.lw.ok{border-color:#16a34a;background:#f0fdf4}.lw.no{border-color:#e0262b;background:#fef2f2}
+.lw .ans{font-size:13px;color:#b91c1c;font-weight:700}
+.palette{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.palette button{min-height:44px;padding:4px 14px;border-radius:12px;background:#ede9fe;color:#4c1d95;font-weight:800;box-shadow:0 3px 0 #c4b5fd}
+.palette.sg button{background:#fef3c7;color:#78350f;box-shadow:0 3px 0 #fcd34d}
+.palette button.on{background:#7c3aed;color:#fff}
+.lib-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#fff;margin-bottom:12px}
+@media(max-width:700px){.shelf-wrap{grid-template-columns:1fr}.shelf-wrap .who{display:none}}
+</style>
+<section class="screen hidden" id="s-lib"><div id="libBox"></div></section>
+
+<!-- ===== تقدم الفرسان ===== -->
+<style>
+#s-prog{background:linear-gradient(#0a4f8a,#06325a);color:#fff}
+.net{background:rgba(255,255,255,.1);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-weight:600}
+.plist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.pc{background:var(--card);color:var(--ink);border-radius:18px;padding:12px 14px;box-shadow:0 5px 0 rgba(0,0,0,.3);display:flex;flex-direction:column;gap:8px}
+.pc.me{outline:4px solid var(--gold)}
+.pc .top{display:flex;align-items:center;gap:10px}
+.pc .av{width:44px;height:44px;border-radius:50%;background:var(--sea);color:#fff;display:grid;place-items:center;font-family:Lalezar;font-size:22px;flex:none}
+.pc .nm{font-weight:800;flex:1}
+.pc .xp{font-family:Lalezar;font-size:22px;color:#b67a00}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:13px;font-weight:700}
+.badges span{background:#f1f5f9;border-radius:10px;padding:4px 6px;text-align:center}
+.pc .inv{min-height:40px;border-radius:12px;background:#16a34a;color:#fff;font-weight:800}
+.pc .inv:disabled{background:#94a3b8}
+</style>
+<section class="screen hidden" id="s-prog"><div class="wrap">
+  <div class="title-band"><button class="back" data-back>رجوع</button><div><h2>تقدّم الفرسان</h2><p>نقاط كل فارس وإنجازاته — وادعُ زميلك إلى شدّ الحبل</p></div></div>
+  <div class="net" id="netNote"></div>
+  <div class="plist" id="plist"></div>
+</div></section>
+
+<!-- ===== النوافذ ===== -->
+<style>
+.modal{position:fixed;inset:0;background:rgba(6,30,55,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;backdrop-filter:blur(3px)}
+.mbox{background:var(--card);border-radius:26px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:20px;box-shadow:0 12px 0 rgba(0,0,0,.25);text-align:center;border:4px solid var(--sand2)}
+.mbox h2{font-size:36px;color:var(--sea)}
+.mbox .big{font-family:Lalezar;font-size:56px;color:#b67a00;line-height:1}
+.mbox .acts{display:grid;gap:10px;margin-top:14px}
+.mbox .who{width:120px;height:140px;margin:0 auto}
+.rev{text-align:start;display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.rv{border-radius:12px;padding:8px 12px;background:#f8fafc;border-inline-start:6px solid #16a34a;font-size:15px}
+.rv.x{border-color:#e0262b}
+.rv b{display:block}.rv .a{color:#15803d;font-weight:700}.rv .u{color:#b91c1c;font-weight:700}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee;text-align:start;font-weight:700}
+.set-row input[type=range]{width:50%;accent-color:var(--sea)}
+.switch{width:58px;height:32px;border-radius:20px;background:#cbd5e1;position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:right .15s}
+.switch.on{background:var(--ok)}.switch.on::after{right:30px}
+.txt{width:100%;height:46px;border-radius:12px;border:2px solid #cbd5e1;padding:0 12px;direction:ltr}
+.inv-item{display:flex;align-items:center;gap:10px;border-radius:14px;padding:10px 12px;margin:8px 0;color:#fff;font-weight:800;text-align:start}
+.inv-item.g{background:#16a34a}.inv-item.r{background:#e0262b}
+.inv-item span{flex:1}.inv-item button{background:#fff;color:var(--ink);border-radius:10px;padding:6px 12px;font-weight:800}
+</style>
+<div class="modal hidden" id="modal"><div class="mbox" id="mbox"></div></div>
+</main>
+</div>
+
+<style>
+/* ===== الطابع الموحّد: ألوان مرحة فاتحة ===== */
+:root{--ink:#2B2D42;--mut:#5B6178;--blue:#2F7CF6;--blueD:#1C5BD1;--org:#FF8A2B;--orgD:#E0660A;--grn:#2BB673;--grnD:#178A52;--yel:#FFC93C;--yelD:#E0A100;--red:#FF5D73;--redD:#D93A52;--cream:#FFF8EC;--card:#fff;--sea:var(--blue);--deep:var(--ink);--gold:var(--yel);--coral:var(--red);--ok:var(--grn)}
+html,body{background:var(--cream)}
+/* الشريط العلوي */
+#bar{background:#fff;color:var(--ink);box-shadow:0 4px 0 rgba(43,45,66,.12);border-bottom:3px solid var(--ink)}
+#bar .logo{font-size:28px;color:var(--org);text-shadow:2px 2px 0 var(--ink)}
+.ib{background:#EEF4FF;color:var(--ink);border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink)}
+.ib:hover{background:#DCE9FF}.ib.exit{background:var(--red);color:#fff}
+#who{color:var(--ink)}
+/* الأزرار */
+.btn{border:3px solid var(--ink);background:var(--yel);color:var(--ink);box-shadow:0 5px 0 var(--ink);border-radius:18px}
+.btn:active{box-shadow:0 2px 0 var(--ink)}
+.btn.blue{background:var(--blue);color:#fff;box-shadow:0 5px 0 var(--ink)}
+.btn.green{background:var(--grn);color:#fff;box-shadow:0 5px 0 var(--ink)}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 5px 0 var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 5px 0 var(--ink)}
+.back{background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:14px}
+/* العناوين */
+.title-band h2,.sand-bg .title-band h2{color:var(--ink);text-shadow:3px 3px 0 #FFD9A8}
+.title-band p,.sand-bg .title-band p{color:var(--mut)}
+/* البطاقات */
+.card{border:3px solid var(--ink);box-shadow:0 7px 0 var(--ink);border-radius:28px;padding:14px 16px 18px;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;background:var(--cc,var(--blue))}
+.card:hover{transform:translateY(-5px) rotate(-.6deg);border-color:var(--ink)}
+.card .art{height:190px;border-radius:20px;border:2px dashed rgba(43,45,66,.15);margin-top:6px}
+.card .art svg{height:186px}
+.card h3{font-size:30px;color:var(--ink)}
+.card .tag{background:var(--ink);top:20px}
+.cards>.card:nth-child(5n+1){--cc:var(--blue)}.cards>.card:nth-child(5n+2){--cc:var(--org)}.cards>.card:nth-child(5n+3){--cc:var(--grn)}.cards>.card:nth-child(5n+4){--cc:var(--red)}.cards>.card:nth-child(5n+5){--cc:var(--yel)}
+.lesson{border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);color:var(--ink);border-radius:20px}
+.lesson .n{border:2px solid var(--ink);border-radius:50%}
+.lesson-list>.lesson:nth-child(4n+2) .n{background:var(--blue)}.lesson-list>.lesson:nth-child(4n+3) .n{background:var(--org)}.lesson-list>.lesson:nth-child(4n) .n{background:var(--grn)}.lesson-list>.lesson:nth-child(4n+1) .n{background:var(--red)}
+.lesson.all{background:var(--yel);color:var(--ink)}.lesson.all .n{background:var(--ink)}
+.lesson:hover{transform:translateY(-3px)}
+/* شاشة البداية */
+.sea-bg{background:linear-gradient(#CDEBFF 0%,#EAF6FF 50%,#7CC8F7 50.2%,#3FA2E8 100%)}
+.hero-card{border:4px solid var(--ink);box-shadow:0 10px 0 var(--ink);border-radius:32px;background:#fff}
+.hero-card .knight{width:210px;height:240px;margin-top:-170px}
+.hero-card h1{color:var(--org);text-shadow:3px 3px 0 var(--ink);-webkit-text-stroke:1px var(--ink)}
+.sel{border:3px solid var(--ink);box-shadow:0 4px 0 rgba(43,45,66,.2)}
+/* النوافذ */
+.modal{background:rgba(43,45,66,.55)}
+.mbox{border:4px solid var(--ink);box-shadow:0 10px 0 var(--ink);border-radius:30px;background:#fff}
+.mbox h2{color:var(--ink)}.mbox .big{color:var(--org);text-shadow:2px 2px 0 var(--ink)}
+.mbox .who{width:160px;height:180px}
+.switch.on{background:var(--grn)}
+.howto{text-align:start;margin:0;padding:0;list-style:none;counter-reset:h;display:grid;gap:8px}
+.howto li{counter-increment:h;display:flex;gap:10px;align-items:center;background:#F4F8FF;border:2px solid var(--ink);border-radius:14px;padding:8px 12px;font-weight:700}
+.howto li::before{content:counter(h);flex:none;width:30px;height:30px;border-radius:50%;background:var(--org);color:#fff;display:grid;place-items:center;font-family:Lalezar;font-size:18px;border:2px solid var(--ink)}
+@media(max-width:600px){.hud{gap:5px}.pill{font-size:13px;padding:3px 8px}.hearts span{font-size:15px}.qbox{top:92px}}
+/* الصياد */
+#s-hunter{background:linear-gradient(#CDEBFF,#EAF6FF 46%,#7CC8F7 46.3%,#3FA2E8 58%,#FFE6B0 58.3%,#FFD58A)}
+.pill{border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);color:var(--ink)}
+.qbox{border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink);color:var(--ink);border-radius:22px}
+.ctl{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+/* شدّ الحبل */
+#s-tug{background:linear-gradient(#CDEBFF,#EAF6FF 45%,#B9EBA8 45.3%,#8FD67A)}
+.tm{width:26%;max-width:210px}
+.tug-q{border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink);color:var(--ink);border-radius:22px}
+.pad{background:#fff;box-shadow:0 6px 0 var(--ink)}
+.pad.b{border:4px solid var(--blue)}.pad.r{border:4px solid var(--red)}
+.opt{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:16px}
+.opt:hover{background:#FFF5D6;border-color:var(--ink)}
+.opt.ok{background:#C9F2D8;border-color:var(--grnD)}.opt.no{background:#FFD6DC;border-color:var(--redD)}
+/* المحقق */
+#s-det{color:var(--ink)}
+.case{border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink);background:linear-gradient(#FFE8B8,#FFD58A)}
+.case::before{background:#FFD58A;border:3px solid var(--ink);border-bottom:0;top:-15px}
+.det-side{background:#fff;border:3px solid var(--ink);box-shadow:0 7px 0 var(--ink);border-radius:26px}
+.det-side .who{width:220px;height:250px}
+.speech{background:#EEF4FF;border:2px solid var(--ink)}
+.det-head .who{width:130px;height:150px}
+.evidence{border:3px solid var(--ink);box-shadow:0 7px 0 var(--ink);background:#FFFDF5}
+.w{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+.det-hint{color:var(--orgD);font-size:19px}
+.clue{background:#FFF3C4;border:3px solid var(--ink);border-radius:16px;padding:10px 14px;font-weight:700;font-size:18px;box-shadow:0 4px 0 var(--ink);position:relative}.clue b{color:var(--orgD)}
+.xpbar{background:rgba(43,45,66,.15);border:2px solid var(--ink)}
+.xpbar i{background:linear-gradient(90deg,var(--org),var(--yel))}
+/* المهندس */
+#s-eng{padding-top:18px}
+.eng-board,.tower{background:#fff;border:3px solid var(--ink);box-shadow:0 7px 0 var(--ink);border-radius:26px}
+.tower .who{width:160px!important;height:185px!important}
+.slots{border:3px solid var(--ink)}
+.tile{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);background:var(--yel);color:var(--ink)}
+.eng-hint{background:#FFE1C2;color:var(--orgD);border:2px solid var(--ink)}
+/* المكتبة */
+#s-lib{color:var(--ink)}
+.shelf{border-bottom:26px solid #E2A35F;box-shadow:0 12px 0 #B5763A;background:linear-gradient(transparent 60%,rgba(226,163,95,.15))}
+.shelf-wrap{grid-template-columns:240px minmax(0,1fr)}
+.shelf-wrap .who{width:230px!important;height:250px!important}
+.bk{border:3px solid var(--ink)}
+.lib-page{border:3px solid var(--ink);border-right:16px solid var(--blue);box-shadow:0 8px 0 var(--ink)}
+.lw{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+.lw.act{border-color:var(--blue);box-shadow:0 0 0 5px rgba(47,124,246,.25)}
+.palette button{background:#DCE9FF;color:var(--blueD);box-shadow:0 3px 0 var(--ink);border:2px solid var(--ink)}
+.palette.sg button{background:#FFE7B3;color:#8a5200}
+.palette button.on{background:var(--blue);color:#fff}
+.palette.dim{opacity:.35;pointer-events:none}.pal-t{margin:10px 0 0;text-align:center;font-weight:800;color:var(--mut);font-size:14px}
+.lw.fixed{opacity:.6;border-style:dashed;box-shadow:none}.lw .sgt.set{background:#FFE7B3;color:#8a5200}
+/* التقدّم والخريطة */
+#s-prog{color:var(--ink)}
+.net{background:#fff;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
+.pc{border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink);border-radius:22px}
+.pc.me{outline:4px solid var(--yel);outline-offset:3px}
+.pc .av{border:2px solid var(--ink)}
+.pc .inv{background:var(--grn);border:2px solid var(--ink)}
+.mk{border:3px solid var(--ink);border-top:12px solid var(--c);box-shadow:0 6px 0 var(--ink)}
+.mind-c{border:3px solid var(--ink);box-shadow:0 7px 0 var(--ink);background:var(--yel);color:var(--ink)}
+@media(max-width:700px){.shelf-wrap{grid-template-columns:1fr}.card .art{height:150px}.card .art svg{height:146px}.hero-card .knight{width:160px;height:185px;margin-top:-120px}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="chalkT" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.8" seed="4" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3 0 0 0 2.75" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></svg>
+<style>
+/* ===== طابع السبّورة والطباشير ===== */
+:root{--board:#2F4F42;--board2:#253F35;--wood:#8B5A2B;--wood2:#6B4220;--chalk:#F4F1E8;--ink:#F4F1E8;--mut:#C9D6CC;--cY:#FFE38A;--cB:#9FD3FF;--cP:#FFB3C7;--cG:#B8F0A8;--cO:#FFC48A;--card:rgba(255,255,255,.05);--blue:#9FD3FF;--blueD:#9FD3FF;--org:#FFC48A;--orgD:#FFC48A;--grn:#B8F0A8;--grnD:#B8F0A8;--red:#FFB3C7;--redD:#FFB3C7;--yel:#FFE38A;--cream:var(--board)}
+html,body{background:var(--wood2);color:var(--chalk)}
+#app{background:var(--wood2)}
+#stage{margin:0 8px 8px;border:10px solid var(--wood);border-top-width:8px;border-radius:6px;box-shadow:inset 0 0 0 3px var(--wood2),0 4px 0 var(--wood2)}
+#stage .screen:not(#s-start),#stage #s-hunter,#stage #s-tug{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23f)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520' viewBox='0 0 520 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-linecap='round' opacity='.06'%3E%3Cpath d='M30 80 Q180 40 330 90' stroke-width='38'/%3E%3Cpath d='M260 380 Q380 330 500 400' stroke-width='46'/%3E%3Cpath d='M60 440 Q120 420 200 450' stroke-width='26'/%3E%3C/g%3E%3Cg fill='none' stroke-linecap='round' stroke-width='3' opacity='.22'%3E%3Cpath d='M420 60l6 12 13 2-10 9 3 13-12-6-12 6 3-13-10-9 13-2z' stroke='%23FFE38A'/%3E%3Ccircle cx='90' cy='250' r='9' stroke='%239FD3FF'/%3E%3Cpath d='M300 230 q10-12 20 0 t20 0' stroke='%23B8F0A8'/%3E%3Cpath d='M180 320 l14 24 h-28z' stroke='%23FFB3C7'/%3E%3Cpath d='M470 250 h18 M479 241 v18' stroke='%23FFC48A'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 40%,#36594A,var(--board) 55%,var(--board2))!important;color:var(--chalk)!important}
+.sea-bg{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23f)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520' viewBox='0 0 520 520'%3E%3Cg fill='none' stroke='%23ffffff' stroke-linecap='round' opacity='.06'%3E%3Cpath d='M30 80 Q180 40 330 90' stroke-width='38'/%3E%3Cpath d='M260 380 Q380 330 500 400' stroke-width='46'/%3E%3Cpath d='M60 440 Q120 420 200 450' stroke-width='26'/%3E%3C/g%3E%3Cg fill='none' stroke-linecap='round' stroke-width='3' opacity='.22'%3E%3Cpath d='M420 60l6 12 13 2-10 9 3 13-12-6-12 6 3-13-10-9 13-2z' stroke='%23FFE38A'/%3E%3Ccircle cx='90' cy='250' r='9' stroke='%239FD3FF'/%3E%3Cpath d='M300 230 q10-12 20 0 t20 0' stroke='%23B8F0A8'/%3E%3Cpath d='M180 320 l14 24 h-28z' stroke='%23FFB3C7'/%3E%3Cpath d='M470 250 h18 M479 241 v18' stroke='%23FFC48A'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 40%,#36594A,var(--board) 55%,var(--board2))!important}
+.sun{background:none;box-shadow:none;border:4px solid var(--cY);filter:url(#chalkT)}.cloud{display:none}
+.wave path{fill:none;stroke:var(--cB);stroke-width:4;opacity:.6}.wave{filter:url(#chalkT)}
+.palm{filter:url(#chalkT) saturate(.7) brightness(1.15)}
+h1,h2,h3,.logo,.mind-c,.big,.bk .bn,.pc .xp,.lesson .n{filter:url(#chalkT)}
+/* الشريط العلوي خشبي */
+#bar{background:linear-gradient(#9b6634,var(--wood));border-bottom:4px solid var(--wood2);box-shadow:none;color:var(--chalk)}
+#bar .logo{color:var(--cY);text-shadow:none}
+.ib,.back{background:rgba(255,255,255,.08);color:var(--chalk);border:2.5px solid var(--chalk);box-shadow:none}
+.ib.exit{background:rgba(255,179,199,.25);border-color:var(--cP);color:var(--cP)}
+#who{color:var(--chalk)}
+/* الأزرار: طبشور ملوّن بتظليل مخطّط */
+.btn{border:3px solid var(--chalk);box-shadow:none;color:var(--board2);background:repeating-linear-gradient(-45deg,var(--cY) 0 5px,#f3d36a 5px 8px);border-radius:16px 20px 15px 21px}
+.btn:active{transform:translateY(2px) rotate(-.5deg);box-shadow:none}
+.btn.blue{background:repeating-linear-gradient(-45deg,var(--cB) 0 5px,#86c3f2 5px 8px);color:var(--board2);box-shadow:none}
+.btn.green{background:repeating-linear-gradient(-45deg,var(--cG) 0 5px,#9fe08d 5px 8px);color:var(--board2);box-shadow:none}
+.btn.red{background:repeating-linear-gradient(-45deg,var(--cP) 0 5px,#f29ab2 5px 8px);color:var(--board2);box-shadow:none}
+.btn.ghost{background:transparent;color:var(--chalk);box-shadow:none}
+/* العناوين */
+.title-band h2,.sand-bg .title-band h2{color:var(--chalk);text-shadow:none}
+.title-band p,.sand-bg .title-band p{color:var(--mut)}
+/* البطاقات: إطارات طبشور */
+.card,.lesson,.hero-card,.mbox,.det-side,.evidence,.eng-board,.tower,.lib-page,.pc,.net,.mk,.qbox,.tug-q,.pad,.clue,.speech,.howto li,.mind-c{background:rgba(20,40,32,.55)!important;color:var(--chalk)!important;border:3px solid var(--chalk)!important;box-shadow:none!important;border-radius:22px 18px 24px 16px!important}
+.card::before{height:6px;background:var(--cc,var(--cB));opacity:.9}
+.card .art{border:2px dashed rgba(244,241,232,.3);background:transparent!important}
+.card h3,.card p,.lesson,.lesson small{color:var(--chalk)!important}
+.card p,.lesson small{opacity:.85}
+.cards>.card:nth-child(5n+1){--cc:var(--cB)}.cards>.card:nth-child(5n+2){--cc:var(--cO)}.cards>.card:nth-child(5n+3){--cc:var(--cG)}.cards>.card:nth-child(5n+4){--cc:var(--cP)}.cards>.card:nth-child(5n+5){--cc:var(--cY)}
+.card .tag{background:transparent;border:2px solid var(--chalk);color:var(--chalk)}
+.lesson .n{background:transparent!important;border:3px solid var(--cY);color:var(--cY)}
+.lesson-list>.lesson:nth-child(4n+2) .n{border-color:var(--cB);color:var(--cB)}.lesson-list>.lesson:nth-child(4n+3) .n{border-color:var(--cO);color:var(--cO)}.lesson-list>.lesson:nth-child(4n) .n{border-color:var(--cG);color:var(--cG)}.lesson-list>.lesson:nth-child(4n+1) .n{border-color:var(--cP);color:var(--cP)}
+.lesson.all{border-color:var(--cY)!important}.lesson.all .n{border-color:var(--cY);color:var(--cY)}
+.hero-card h1{color:var(--cY);text-shadow:none;-webkit-text-stroke:0}
+.hero-card .sub,.field label{color:var(--mut)!important}
+.sel,.txt,.pad h4 select{background-color:rgba(20,40,32,.7);color:var(--chalk);border:3px solid var(--chalk);box-shadow:none}
+.sel option,.pad h4 select option{background:var(--board2);color:var(--chalk)}
+.sel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5' fill='none' stroke='%23F4F1E8' stroke-width='3'/%3E%3C/svg%3E")}
+/* النوافذ */
+.modal{background:rgba(10,20,16,.65)}
+.mbox{border:6px solid var(--wood)!important;background:radial-gradient(ellipse at 50% 30%,#36594A,var(--board2))!important}
+.mbox h2{color:var(--cY)}.mbox .big{color:var(--cY);text-shadow:none}
+.set-row{border-color:rgba(244,241,232,.2)}
+.switch{background:rgba(255,255,255,.2);border:2px solid var(--chalk)}.switch.on{background:var(--cG)}
+.howto li::before{background:transparent;border-color:var(--cO);color:var(--cO)}
+.rv{background:rgba(255,255,255,.06);color:var(--chalk)}.rv .a{color:var(--cG)}.rv .u{color:var(--cP)}
+.inv-item.g{background:rgba(184,240,168,.25);border:2px solid var(--cG)}.inv-item.r{background:rgba(255,179,199,.25);border:2px solid var(--cP)}
+/* عناصر اللعب */
+.pill{background:rgba(20,40,32,.7);color:var(--chalk);border:2.5px solid var(--chalk);box-shadow:none}
+.hearts span{color:var(--cP)}.hearts span.off{color:rgba(244,241,232,.25)}
+.ctl{background:rgba(20,40,32,.7);color:var(--chalk);border:3px solid var(--chalk);box-shadow:none}
+.hhint{background:rgba(20,40,32,.85);color:var(--chalk);border-color:var(--chalk)}
+.toast{text-shadow:0 2px 0 rgba(0,0,0,.4);filter:url(#chalkT)}
+.opt,.w,.tile,.lw,.palette button{background:rgba(255,255,255,.06)!important;color:var(--chalk)!important;border:2.5px solid var(--chalk)!important;box-shadow:none!important}
+.opt:hover,.w:hover{background:rgba(255,227,138,.18)!important}
+.opt.ok,.lw.ok,.w.fixed{background:rgba(184,240,168,.3)!important;border-color:var(--cG)!important}
+.opt.no,.lw.no,.w.bad{background:rgba(255,179,199,.3)!important;border-color:var(--cP)!important}
+.w.found{background:rgba(255,227,138,.3)!important;border-color:var(--cY)!important;text-decoration-color:var(--cP)}
+.pad.b{border-color:var(--cB)!important}.pad.r{border-color:var(--cP)!important}
+.pad.b .sc{color:var(--cB)}.pad.r .sc{color:var(--cP)}
+.pad .st,.det-hint{color:var(--cO)}
+.rope-line{background:repeating-linear-gradient(45deg,var(--chalk) 0 6px,transparent 6px 12px);box-shadow:none;border:2px solid var(--chalk);filter:url(#chalkT)}
+.flag{background:var(--chalk)}.flag::after{border-left-color:var(--cY)}
+.tug-top .field-line{background:repeating-linear-gradient(var(--chalk) 0 12px,transparent 12px 22px);opacity:.6}
+.case{background:rgba(255,227,138,.12)!important;color:var(--chalk)!important;border:3px solid var(--cY)!important;box-shadow:none!important}
+.case::before{background:var(--board2);border-color:var(--cY)}
+.case.locked{filter:none;opacity:.45}
+.case .stamp{border-color:var(--cP);color:var(--cP)}
+.xpbar{background:rgba(255,255,255,.1);border-color:var(--chalk)}.xpbar i{background:repeating-linear-gradient(-45deg,var(--cY) 0 5px,var(--cO) 5px 9px)}
+.evidence .lab{background:transparent;border:2px solid var(--cP);color:var(--cP)}
+.clue b{color:var(--cY)}
+.slots{background:rgba(159,211,255,.1);border:3px dashed var(--cB)}
+.slot{border-color:rgba(244,241,232,.5)}
+.slots .tile{background:rgba(159,211,255,.2)!important}
+.eng-hint{background:transparent;color:var(--cO);border:2px solid var(--cO)}
+.brick{background:repeating-linear-gradient(-45deg,var(--cO) 0 4px,#e8a46a 4px 7px);box-shadow:none;border:1.5px solid var(--chalk)}
+.shelf{border-bottom:22px solid var(--wood);box-shadow:0 10px 0 var(--wood2);background:none}
+.bk{border:3px solid var(--chalk);box-shadow:none;filter:saturate(.75) brightness(1.1)}
+.bk.locked{filter:grayscale(1) brightness(.75)}
+.lib-page{border-right:14px solid var(--cB)!important}
+.lw.act{border-color:var(--cY)!important;box-shadow:0 0 0 4px rgba(255,227,138,.3)!important}
+.lw .tg{background:rgba(255,255,255,.1);color:var(--mut)}.lw .tg.set{background:rgba(159,211,255,.3);color:var(--chalk)}.lw .sgt.set{background:rgba(255,227,138,.3);color:var(--chalk)}
+.lw .ans{color:var(--cP)}
+.palette button.on{background:rgba(159,211,255,.45)!important;border-color:var(--cB)!important}
+.palette.sg button.on{background:rgba(255,227,138,.45)!important;border-color:var(--cY)!important}
+.pal-t{color:var(--mut)}
+.pc .av{background:transparent;border:2.5px solid var(--cB);color:var(--cB)}
+.badges span{background:rgba(255,255,255,.08);color:var(--chalk)}
+.pc .inv{background:rgba(184,240,168,.3);border:2px solid var(--cG);color:var(--chalk)}.pc .inv:disabled{background:transparent;border-color:rgba(244,241,232,.3);color:var(--mut)}
+.pc.me{outline-color:var(--cY)}
+.dot.on{background:var(--cG)}
+.mk{border-top:10px solid var(--c)!important}.mk h3{color:var(--c)!important}
+#s-map{background:inherit}
+.hero-card,.qbox,.tug-q{background:rgba(30,56,46,.94)!important}
+@media(max-width:600px){#stage{margin:0 4px 4px;border-width:6px}}
+</style>
+<script>
+/* ===== بنك أسئلة «فرسان التحدي» — الصف السادس — من كتاب التدريبات (الفصل الأول) وكراسة «روضة البيان» ===== */
+const LESSONS = {
+  n1:{b:'n', t:'إفراد الفعل مع الفاعل'},
+  n2:{b:'n', t:'نائب الفاعل'},
+  n3:{b:'n', t:'إعراب المثنّى'},
+  n4:{b:'n', t:'جمع المذكّر السالم'},
+  n5:{b:'n', t:'جمع المؤنّث السالم'},
+  n6:{b:'n', t:'جمع التكسير'},
+  i1:{b:'i', t:'همزة الوصل وهمزة القطع'},
+  i2:{b:'i', t:'حذف الألف من ابن وابنة'},
+  q1:{b:'q', t:'قصيدة بلد الشراع'}
+};
+const BRANCHES = {
+  n:{t:'النحو', sub:'ستة دروس نحوية', col:'#1f6feb'},
+  i:{t:'الإملاء', sub:'درسان إملائيان', col:'#0e9f6e'},
+  q:{t:'القصيدة', sub:'بلد الشراع', col:'#c2410c'}
+};
+
+/* [الدرس, المستوى, السؤال, الإجابة الصحيحة, خطأ, خطأ, خطأ] */
+const MCQ = [
+/* ---------- إفراد الفعل مع الفاعل (كل الجمل تبدأ بالفعل) ---------- */
+['n1',1,'…… الطالبانِ إلى المكتبة.','ذهبَ','ذهبا','ذهبوا','ذهبْنَ'],
+['n1',1,'…… المسلمونَ إلى الوقوف بعرفات.','يَحِنُّ','يَحِنّونَ','يَحِنّانِ','نَحِنُّ'],
+['n1',1,'…… الحاجّانِ إلى زيارة المسجد الحرام.','اشتاقَ','اشتاقا','اشتاقوا','اشتَقْنَ'],
+['n1',1,'…… المسلماتُ الصلاةَ في الحرم المكّي.','تُؤَدّي','يُؤَدِّينَ','يُؤَدّونَ','تُؤَدِّيانِ'],
+['n1',1,'إذا تقدّم الفعل على الفاعل الظاهر يكون الفعل:','مفردًا دائمًا','مثنّى دائمًا','جمعًا دائمًا','مطابقًا للفاعل'],
+['n1',1,'…… الطبيبانِ مع بعثة الحج.','سافرَ','سافرا','سافروا','سافرَتا'],
+['n1',1,'…… الولدانِ إلى الطبيب.','ذهبَ','ذهبا','ذهبوا','ذهبْنَ'],
+['n1',1,'…… الفتياتُ في مسابقة الرسم.','شاركَتِ','شارَكْنَ','شاركوا','شاركَتا'],
+['n1',2,'حوّل إلى جملة اسمية: سافرَ الطبيبانِ.','الطبيبانِ سافرا','الطبيبانِ سافرَ','الطبيبانِ سافروا','الطبيبُ سافرا'],
+['n1',2,'حوّل إلى جملة اسمية: يدعو الحجّاجُ ربَّهم.','الحجّاجُ يدعونَ','الحجّاجُ يدعو','الحجّاجُ يدعوانِ','الحجّاجُ تدعو'],
+['n1',2,'حوّل إلى جملة اسمية: رافقَتِ البناتُ والدَهُنَّ.','البناتُ رافَقْنَ','البناتُ رافقَتْ','البناتُ رافقوا','البناتُ رافقَتا'],
+['n1',2,'حوّل إلى جملة اسمية: وصلَتِ الحافلتانِ إلى مكة.','الحافلتانِ وصلَتا','الحافلتانِ وصلَتْ','الحافلتانِ وصلوا','الحافلتانِ وصَلْنَ'],
+['n1',2,'حدّد الفاعل: يرتدي الحجّاجُ ملابسَ الإحرام.','الحجّاجُ','يرتدي','ملابسَ','الإحرام'],
+['n1',2,'نوع الفاعل في: سافرَ الأخَوانِ إلى مكة.','مثنّى','مفرد','جمع مذكّر','جمع مؤنّث'],
+['n1',2,'نوع الفاعل في: يستعدُّ المسلمونَ لأداء الحج.','جمع مذكّر','مفرد','مثنّى','جمع مؤنّث'],
+['n1',2,'جاء الفعل مفردًا في (رافقَتِ المذيعتانِ البعثةَ) لأنه:','تقدّم على الفاعل','فاعله مفرد','فاعله جمع','فعل ماضٍ'],
+['n1',3,'نوع الجملة: (نجحَ الطلابُ)','فعلية','اسمية','شبه جملة','ندائية'],
+['n1',3,'أيّ الجمل الآتية صحيحة؟','نجحَ الطلابُ','نجحوا الطلابُ','نجحا الطلابُ','نجحْنَ الطلابُ'],
+['n1',3,'أيّ الجمل الآتية صحيحة؟','حضرَتِ المعلماتُ','حضَرْنَ المعلماتُ','حضروا المعلماتُ','حضرَتا المعلماتُ'],
+['n1',3,'حوّل إلى جملة اسمية: حضرَتِ المعلماتُ الاجتماعَ.','المعلماتُ حضَرْنَ','المعلماتُ حضرَتْ','المعلماتُ حضروا','المعلماتُ حضرَتا'],
+['n1',3,'اختر الفعل المناسب: …… الفلاحونَ الأرضَ.','يحرثُ','يحرثونَ','يحرثانِ','نحرثُ'],
+['n1',3,'اختر الفعل المناسب: …… المهندساتُ المشروعَ.','صمّمَتِ','صمّمْنَ','صمّموا','صمّمَتا'],
+['n1',3,'…… الأبُ والأمُّ فريضةَ الحج.','أدّى','أدَّيا','أدَّوْا','أدَّتا'],
+/* ---------- نائب الفاعل ---------- */
+['n2',1,'حدّد الفعل المبنيّ للمجهول: (كُسِرَتِ النافذةُ)','كُسِرَتْ','النافذةُ','كَسَرَ','لا يوجد'],
+['n2',1,'نائب الفاعل في: (يُشْرَبُ الحليبُ)','الحليبُ','يُشْرَبُ','الحليبَ','لا يوجد'],
+['n2',1,'حكم نائب الفاعل الإعرابيّ دائمًا:','مرفوع','منصوب','مجرور','مبنيّ'],
+['n2',1,'يُبنى الماضي للمجهول بـ:','ضمّ أوله وكسر ما قبل آخره','فتح أوله وكسر ما قبل آخره','ضمّ أوله وفتح ما قبل آخره','كسر أوله وضمّ آخره'],
+['n2',1,'يُبنى المضارع للمجهول بـ:','ضمّ أوله وفتح ما قبل آخره','ضمّ أوله وكسر ما قبل آخره','فتح أوله وضمّ آخره','كسر أوله وفتح آخره'],
+['n2',1,'ابنِ الفعل للمجهول: (كَتَبَ)','كُتِبَ','كَتِبَ','كُتَبَ','يَكْتُبُ'],
+['n2',1,'ابنِ الفعل للمجهول: (يَشْكُرُ)','يُشْكَرُ','يُشْكِرُ','شَكَرَ','يَشْكَرُ'],
+['n2',1,'صيغة (فُرِضَ) في: فُرِضَ الحجُّ على المسلمين.','ماضٍ مبنيّ للمجهول','ماضٍ مبنيّ للمعلوم','مضارع مبنيّ للمجهول','فعل أمر'],
+['n2',2,'نائب الفاعل في: تُعْقَدُ المؤتمراتُ للتشاور.','المؤتمراتُ','تُعْقَدُ','للتشاور','المؤتمراتِ'],
+['n2',2,'نائب الفاعل في: يُنْفَقُ المالُ في وجوه الخير.','المالُ','وجوه','الخيرِ','يُنْفَقُ'],
+['n2',2,'ابنِ للمجهول: أعدَّ الطبّاخُ طعامًا.','أُعِدَّ طعامٌ','أُعِدَّ طعامًا','أَعَدَّ طعامٌ','يُعِدُّ الطبّاخُ'],
+['n2',2,'ابنِ للمجهول: يكتبُ المعلّمُ الدرسَ.','يُكْتَبُ الدرسُ','يُكْتَبُ الدرسَ','يَكْتُبُ الدرسُ','كُتِبَ المعلّمُ'],
+['n2',2,'ابنِ للمجهول: ينصرُ اللهُ الإسلامَ.','يُنْصَرُ الإسلامُ','يُنْصَرُ الإسلامَ','يَنْصُرُ الإسلامُ','نُصِرَ اللهُ'],
+['n2',2,'الضبط الصحيح لنائب الفاعل: تُنْحَرُ (الذبائح) يومَ العيد.','الذبائحُ','الذبائحَ','الذبائحِ','ذبائحَ'],
+['n2',2,'ابنِ للمجهول: تُشجّعُ الدولةُ الطلابَ.','يُشَجَّعُ الطلابُ','يُشَجِّعُ الطلابَ','شُجِّعَتِ الدولةُ','يُشَجَّعُ الطلابَ'],
+['n2',2,'اجعله مبنيًّا للمعلوم: يُكرَّمُ الطالبُ المتفوق.','يُكرِّمُ المعلمُ الطالبَ','يُكرَّمُ المعلمُ الطالبَ','يُكرِّمُ المعلمُ الطالبُ','كُرِّمَ الطالبُ'],
+['n2',3,'علامة رفع نائب الفاعل في: أُعِدَّ الطعامُ.','الضمة','الفتحة','الكسرة','الواو'],
+['n2',3,'علامة رفع نائب الفاعل في: كُرِّمَ الفائزانِ.','الألف','الضمة','الياء','الواو'],
+['n2',3,'علامة رفع نائب الفاعل في: يُكرَّمُ المتفوقونَ.','الواو','الضمة','الياء','الألف'],
+['n2',3,'ما الذي يُحذف حين يُبنى الفعل للمجهول؟','الفاعل','المفعول به','الفعل','حرف الجر'],
+['n2',3,'إعراب (الجوائزُ) في: وُزِّعَتِ الجوائزُ.','نائب فاعل مرفوع','فاعل مرفوع','مفعول به منصوب','مبتدأ مرفوع'],
+['n2',3,'أكمل بفعل مبنيّ للمجهول: …… الخيامُ للحجّاج.','نُصِبَتِ','نَصَبَتِ','نَصَبَ','تَنْصِبُ'],
+['n2',3,'أكمل بفعل مبنيّ للمجهول: …… ضيوفُ الرحمن بالحفاوة.','يُسْتَقْبَلُ','يَسْتَقْبِلُ','استقبلوا','يَسْتَقْبِلونَ'],
+['n2',3,'المبنيّ للمعلوم من: قُرِئَ الكتابُ قراءةً جيدة.','قرأَ الطالبُ الكتابَ','قرأَ الطالبُ الكتابُ','قُرِئَ الطالبُ الكتابَ','يُقْرَأُ الكتابُ'],
+/* ---------- المثنى ---------- */
+['n3',1,'المثنّى اسم يدلّ على:','اثنين أو اثنتين','واحد فقط','أكثر من اثنين','جماعة الذكور'],
+['n3',1,'مثنّى (كتاب) في حالة الرفع:','كتابانِ','كتابَيْنِ','كُتُبٌ','كتابونَ'],
+['n3',1,'عيّن المثنّى: زرتُ متجرَيْنِ للألعاب.','متجرَيْنِ','زرتُ','للألعاب','الألعاب'],
+['n3',1,'يُرفع المثنّى بـ:','الألف','الواو','الياء','الضمة'],
+['n3',1,'يُنصب المثنّى ويُجرّ بـ:','الياء','الألف','الواو','الكسرة'],
+['n3',1,'اشترك …… في المسابقة.','الطالبانِ','الطالبَيْنِ','الطالبِ','الطلابَ'],
+['n3',1,'زرتُ …… من متاحف مصر.','متحفَيْنِ','متحفانِ','متاحفُ','متحفونَ'],
+['n3',1,'تطير الطائرةُ …… .','بمحرّكَيْنِ','بمحرّكانِ','بمحرّكونَ','بمحرّكاتٌ'],
+['n3',2,'حوّل إلى المثنّى: سلّمتُ على الولد.','على الولدَيْنِ','على الولدانِ','على الأولادُ','على الولدونَ'],
+['n3',2,'حوّل إلى المثنّى: يصلّي المسلمُ في المسجد.','يصلّي المسلمانِ','يصلّي المسلمَيْنِ','يصلّي المسلمونَ','يصلّيانِ المسلمانِ'],
+['n3',2,'حوّل إلى المثنّى: أصلحَ المهندسُ الطائرة.','أصلحَ المهندسانِ','أصلحَ المهندسَيْنِ','أصلحا المهندسانِ','أصلحوا المهندسانِ'],
+['n3',2,'خلق الله …… لكل طائر.','جناحَيْنِ','جناحانِ','أجنحةٌ','جناحٌ'],
+['n3',2,'يُبصر الإنسانُ بـ…… .','عينَيْنِ','عينانِ','عيونٌ','عينونَ'],
+['n3',2,'إعراب (الصديقانِ): زارَ الصديقانِ المعرض.','فاعل مرفوع بالألف','فاعل مرفوع بالضمة','مفعول به منصوب بالياء','مبتدأ مرفوع بالواو'],
+['n3',2,'إعراب (كتابَيْنِ): رأى محمدٌ كتابَيْنِ.','مفعول به منصوب بالياء','مفعول به منصوب بالفتحة','فاعل مرفوع بالألف','اسم مجرور بالياء'],
+['n3',2,'إعراب (دينارَيْنِ): اشتراه بدينارَيْنِ.','اسم مجرور بالياء','اسم مجرور بالكسرة','مفعول به منصوب بالياء','فاعل مرفوع بالألف'],
+['n3',3,'إعراب (المعلمَيْنِ): كرّمتُ المعلمَيْنِ المخلصَيْنِ.','مفعول به منصوب بالياء','اسم مجرور بالياء','فاعل مرفوع بالألف','مفعول به منصوب بالفتحة'],
+['n3',3,'﴿ألم نجعلْ له عينَيْنِ﴾ علامة نصب (عينين):','الياء','الفتحة','الألف','الكسرة'],
+['n3',3,'﴿إذ همّت طائفتانِ منكم﴾ إعراب (طائفتان):','فاعل مرفوع بالألف','مبتدأ مرفوع بالألف','نائب فاعل مرفوع','مفعول به منصوب'],
+['n3',3,'أيّ الجمل الآتية صحيحة؟','فازَتْ طالبتانِ','فازَتْ طالبتَيْنِ','فازَتا طالبتانِ','فازَ طالبتَيْنِ'],
+['n3',3,'صوّب الخطأ: نالَ الأديبُ جائزتانِ.','جائزتَيْنِ','جائزتانِ','جائزاتٌ','جائزةٌ'],
+['n3',3,'(يجلس الطالبانِ على مقعدَيْنِ) علامة جرّ (مقعدين):','الياء','الكسرة','الألف','الفتحة'],
+/* ---------- جمع المذكر السالم ---------- */
+['n4',1,'يُرفع جمع المذكّر السالم بـ:','الواو','الياء','الألف','الضمة'],
+['n4',1,'يُنصب جمع المذكّر السالم ويُجرّ بـ:','الياء','الواو','الكسرة','الألف'],
+['n4',1,'…… قادمونَ من مكة المكرمة.','المسافرونَ','المسافرينَ','المسافرَيْنِ','المسافرانِ'],
+['n4',1,'نرجو الخيرَ لـ…… على حماية الوطن.','لساهرينَ','لساهرونَ','لساهرانِ','لساهرُ'],
+['n4',1,'جمع (مهندس) جمعَ مذكّر سالمًا في الرفع:','مهندسونَ','مهندسينَ','مهندساتٌ','مهندسانِ'],
+['n4',1,'سُمّي جمع المذكر سالمًا لأن مفرده:','سَلِم من التغيير','تغيّرت حروفه','يدلّ على اثنين','مؤنث'],
+['n4',1,'عيّن جمع المذكّر السالم: يتعاون المواطنونَ مع رجال الأمن.','المواطنونَ','رجال','الأمن','يتعاون'],
+['n4',1,'جمع (مؤمن) جمعَ مذكّر سالمًا:','مؤمنونَ','مؤمناتٌ','مآمِنُ','مؤمنانِ'],
+['n4',2,'حوّل إلى الجمع: الطالبُ ماهرٌ في الرسم.','الطلابُ ماهرونَ','الطلابُ ماهرينَ','الطلابُ ماهرانِ','الطالبُ ماهرونَ'],
+['n4',2,'حوّل إلى الجمع: شاهدتُ المصلّيَ في المسجد.','شاهدتُ المصلّينَ','شاهدتُ المصلّونَ','شاهدتُ المصلّيانِ','شاهدتُ المصلّياتُ'],
+['n4',2,'إعراب (المجتهدينَ): أثنيتُ على المجتهدينَ.','اسم مجرور بالياء','مفعول به منصوب بالياء','اسم مجرور بالكسرة','فاعل مرفوع بالواو'],
+['n4',2,'إعراب (المواطنونَ): يتعاون المواطنونَ.','فاعل مرفوع بالواو','فاعل مرفوع بالضمة','مبتدأ مرفوع بالواو','مفعول به منصوب بالياء'],
+['n4',2,'إعراب (المواطنينَ): شكرَ الضابطُ المواطنينَ.','مفعول به منصوب بالياء','اسم مجرور بالياء','فاعل مرفوع بالواو','مفعول به منصوب بالفتحة'],
+['n4',2,'﴿إنّ الله يحبّ المحسنينَ﴾ علامة نصب (المحسنين):','الياء','الفتحة','الواو','الكسرة'],
+['n4',2,'حضرَ …… الاجتماعَ مع الوزير.','المديرونَ','المديرينَ','المديرَيْنِ','المديرِ'],
+['n4',2,'يحترم …… قوانينَ المرور.','السائقونَ','السائقينَ','السائقَيْنِ','السائقِ'],
+['n4',3,'اجعل الفاعل مبتدأ: حضرَ المديرونَ الاجتماع.','المديرونَ حضروا','المديرونَ حضرَ','المديرينَ حضروا','المديرونَ حضرا'],
+['n4',3,'صوّب الخطأ: كافأ المديرُ الموظفونَ.','الموظفينَ','الموظفونَ','الموظفانِ','الموظفاتُ'],
+['n4',3,'صوّب الخطأ: المعلمينَ مخلصونَ.','المعلمونَ','المعلمينَ','المعلمَيْنِ','المعلمِ'],
+['n4',3,'﴿وألحقني بالصالحينَ﴾ علامة جرّ (الصالحين):','الياء','الكسرة','الواو','الفتحة'],
+['n4',3,'أيّ كلمة ليست جمعَ مذكّر سالمًا؟','رجال','معلّمون','مسافرين','صالحون'],
+['n4',3,'إعراب (خاشعونَ): المصلّونَ خاشعونَ.','خبر مرفوع بالواو','مبتدأ مرفوع بالواو','فاعل مرفوع بالواو','خبر مرفوع بالضمة'],
+/* ---------- جمع المؤنث السالم ---------- */
+['n5',1,'يُجمع جمعَ المؤنّث السالم بزيادة:','ألف وتاء','واو ونون','ياء ونون','ألف ونون'],
+['n5',1,'يُرفع جمع المؤنّث السالم بـ:','الضمة','الواو','الألف','الكسرة'],
+['n5',1,'يُنصب جمع المؤنّث السالم ويُجرّ بـ:','الكسرة','الفتحة','الياء','الألف'],
+['n5',1,'ذهبَتِ …… في رحلة إلى المكتبة العامة.','الطالباتُ','الطالباتَ','الطالباتِ','الطالبينَ'],
+['n5',1,'ركب التلاميذُ …… للذهاب إلى المدرسة.','السياراتِ','السياراتَ','السياراتُ','السيارتانِ'],
+['n5',1,'جمع (معلّمة) جمعَ مؤنّث سالمًا:','معلّماتٌ','معلّمونَ','معلّمتانِ','معالِمُ'],
+['n5',1,'جمع (طبيبة) جمعَ مؤنّث سالمًا:','طبيباتٌ','أطبّاءُ','طبيبونَ','طبيبتانِ'],
+['n5',2,'حوّل إلى الجمع: منحت المديرةُ المتفوقتَيْنِ الجائزة.','المتفوقاتِ','المتفوقاتَ','المتفوقاتُ','المتفوقينَ'],
+['n5',2,'حوّل إلى الجمع: تتطوّر البلاد بالعاملتَيْنِ.','بالعاملاتِ','بالعاملاتَ','بالعاملاتُ','بالعاملتانِ'],
+['n5',2,'إعراب (الطالباتِ): رأيتُ الطالباتِ.','مفعول به منصوب بالكسرة','مفعول به منصوب بالفتحة','اسم مجرور بالكسرة','فاعل مرفوع بالضمة'],
+['n5',2,'إعراب (المعلماتُ): تُشجّع المعلماتُ الطالباتِ.','فاعل مرفوع بالضمة','مبتدأ مرفوع بالضمة','مفعول به منصوب بالكسرة','فاعل مرفوع بالواو'],
+['n5',2,'علامة جرّ (المعلمات): للمعلماتِ فضلٌ كبير.','الكسرة','الياء','الفتحة','الضمة'],
+['n5',2,'تُكرّم المديرةُ …… المجدّاتِ.','المعلماتِ','المعلماتَ','المعلماتُ','المعلمونَ'],
+['n5',2,'تتبرّعُ …… لأعمال الخير.','المسلماتُ','المسلماتِ','المسلماتَ','المسلمينَ'],
+['n5',3,'نُصبت (المعلماتِ) بالكسرة لا بالفتحة لأنها:','جمع مؤنث سالم','مثنّى','جمع تكسير','مجرورة'],
+['n5',3,'﴿وعملوا الصالحاتِ﴾ إعراب (الصالحات):','مفعول به منصوب بالكسرة','مفعول به منصوب بالفتحة','اسم مجرور بالكسرة','فاعل مرفوع بالضمة'],
+['n5',3,'إعراب (الخريجاتُ): الخريجاتُ يتكرّمْنَ.','مبتدأ مرفوع بالضمة','فاعل مرفوع بالضمة','مبتدأ مرفوع بالواو','خبر مرفوع بالضمة'],
+['n5',3,'صوّب الخطأ: شاهدتُ الممرضاتَ في المستشفى.','الممرضاتِ','الممرضاتَ','الممرضاتُ','الممرضونَ'],
+['n5',3,'أيّ كلمة جمعُ مؤنّث سالم؟','مسؤوليّات','أبيات','أصوات','أموات'],
+['n5',3,'اجعل الفاعل مبتدأ: تُسهم الجمعياتُ في الخير.','الجمعياتُ تُسهِمُ','الجمعياتِ تُسهِمُ','الجمعياتُ يُسهمونَ','الجمعياتُ تُسهِمانِ'],
+/* ---------- جمع التكسير ---------- */
+['n6',1,'جمع التكسير ما دلّ على أكثر من اثنين مع:','تغيّر صورة مفرده','سلامة مفرده','زيادة واو ونون','زيادة ألف وتاء'],
+['n6',1,'جمع (نجم):','نجوم','نجمون','نجمات','نجمان'],
+['n6',1,'جمع (طبيب) جمعَ تكسير:','أطبّاء','طبيبون','طبيبات','طبيبان'],
+['n6',1,'جمع (عصفور):','عصافير','عصفورون','عصفورات','عصفوران'],
+['n6',1,'جمع (عَلَم):','أعلام','علمون','علمات','علمان'],
+['n6',1,'جمع (حَبْل):','حبال','حبلون','حبلات','حبلان'],
+['n6',1,'يُرفع جمع التكسير بـ:','الضمة','الواو','الألف','الياء'],
+['n6',1,'يُستعمل جمع التكسير:','للمذكر والمؤنث','للمذكر فقط','للمؤنث فقط','للمثنّى فقط'],
+['n6',2,'إعراب (الأشجارُ): تخضرُّ الأشجارُ في الربيع.','فاعل مرفوع بالضمة','مبتدأ مرفوع بالضمة','فاعل مرفوع بالواو','مفعول به منصوب'],
+['n6',2,'إعراب (عصافيرَ): شاهدت مريمُ عصافيرَ.','مفعول به منصوب بالفتحة','مفعول به منصوب بالكسرة','اسم مجرور بالفتحة','فاعل مرفوع بالضمة'],
+['n6',2,'إعراب (رجالُ): رجالُ الأمن يؤدّون مهمّات جليلة.','مبتدأ مرفوع بالضمة','فاعل مرفوع بالضمة','خبر مرفوع بالضمة','مبتدأ مرفوع بالواو'],
+['n6',2,'علامة نصب (رجالَ): يقدّر المواطنون رجالَ الأمن.','الفتحة','الياء','الكسرة','الألف'],
+['n6',2,'علامة جرّ (رجالِ): أُسندت إلى رجالِ الأمن مهمّات.','الكسرة','الياء','الفتحة','الضمة'],
+['n6',2,'عيّن جمع التكسير: ينظّم الشرطيُّ الحركةَ في الشوارع.','الشوارع','الشرطيّ','الحركة','ينظّم'],
+['n6',2,'عيّن جمعَي التكسير: يمدّ الأثرياءُ يدَ العون إلى الفقراء.','الأثرياء، الفقراء','يد، العون','الأثرياء، العون','يمدّ، الفقراء'],
+['n6',3,'نوع الجمع في كلمة (الكتب):','جمع تكسير','جمع مذكر سالم','جمع مؤنث سالم','مثنّى'],
+['n6',3,'نوع الجمع في كلمة (أبيات):','جمع تكسير','جمع مؤنث سالم','جمع مذكر سالم','مثنّى'],
+['n6',3,'نوع الجمع في كلمة (قُضاة):','جمع تكسير','جمع مؤنث سالم','جمع مذكر سالم','مثنّى'],
+['n6',3,'إعراب (النجومُ): النجومُ تتلألأ في السماء.','مبتدأ مرفوع بالضمة','فاعل مرفوع بالضمة','خبر مرفوع بالضمة','مبتدأ مرفوع بالواو'],
+['n6',3,'اختر جملة تكون فيها (النجوم) مجرورة:','نظرتُ إلى النجومِ','النجومُ لامعةٌ','رأيتُ النجومَ','تلمعُ النجومُ'],
+['n6',3,'جمع (ميناء) جمعَ تكسير:','موانئ','ميناءات','مينائون','ميناءان'],
+/* ---------- همزة الوصل وهمزة القطع ---------- */
+['i1',1,'همزة الوصل تُكتب:','ألفًا بلا همزة (ا)','ألفًا عليها همزة (أ)','على نبرة (ئـ)','على واو (ؤ)'],
+['i1',1,'همزة القطع:','تُكتب وتُنطق دائمًا','تُنطق في البدء فقط','لا تُكتب أبدًا','تسقط في وصل الكلام'],
+['i1',1,'نوع الهمزة في (اجتهدَ):','همزة وصل','همزة قطع','همزة متوسطة','همزة متطرفة'],
+['i1',1,'نوع الهمزة في (أتقنَ):','همزة قطع','همزة وصل','همزة متوسطة','همزة متطرفة'],
+['i1',1,'الكتابة الصحيحة:','إسلام','اسلام','أسلام','آسلام'],
+['i1',1,'الكتابة الصحيحة:','استماع','إستماع','أستماع','آستماع'],
+['i1',1,'الكتابة الصحيحة:','إنسان','انسان','أنسان','آنسان'],
+['i1',1,'نوع الهمزة في كلمة (اسم):','همزة وصل','همزة قطع','همزة متوسطة','همزة متطرفة'],
+['i1',1,'نوع الهمزة في الفعل (أكرمَ):','همزة قطع','همزة وصل','همزة متوسطة','همزة متطرفة'],
+['i1',1,'نوع الهمزة في كلمة (ابن):','همزة وصل','همزة قطع','همزة متوسطة','همزة متطرفة'],
+['i1',2,'همزة (ال) التعريف:','همزة وصل','همزة قطع','همزة متوسطة','همزة متطرفة'],
+['i1',2,'الهمزة في مصدر الخماسي (انطلاق):','همزة وصل','همزة قطع','همزة متوسطة','همزة متطرفة'],
+['i1',2,'الهمزة في مصدر الرباعي (إكرام):','همزة قطع','همزة وصل','همزة متوسطة','همزة متطرفة'],
+['i1',2,'الهمزة في أمر الثلاثي (اكتبْ):','همزة وصل','همزة قطع','همزة متوسطة','همزة متطرفة'],
+['i1',2,'الهمزة في أمر الرباعي (أكرِمْ):','همزة قطع','همزة وصل','همزة متوسطة','همزة متطرفة'],
+['i1',2,'الهمزة في الضمير (أنتَ):','همزة قطع','همزة وصل','همزة متوسطة','همزة متطرفة'],
+['i1',2,'الهمزة في (اثنان):','همزة وصل','همزة قطع','همزة متوسطة','همزة متطرفة'],
+['i1',2,'الهمزة في (امرؤ):','همزة وصل','همزة قطع','همزة متطرفة','لا همزة فيها'],
+['i1',2,'مصدر الفعل (استمعَ):','استماع','إستماع','أستماع','استمعاء'],
+['i1',2,'فعل الأمر من (أحسنَ):','أَحْسِنْ','احْسِنْ','إحْسِنْ','يُحْسِنُ'],
+['i1',3,'اختر الصواب: سبق …… المنظماتِ الدولية.','الإسلامُ','الاسلامُ','الأسلامُ','الآسلامُ'],
+['i1',3,'اختر الصواب: …… نسبةُ الملوحة في المياه.','ارتفعَتْ','إرتفعَتْ','أرتفعَتْ','آرتفعَتْ'],
+['i1',3,'اختر الصواب: المؤمنون …… .','إخوةٌ','اخوةٌ','آخوةٌ','إخوت'],
+['i1',3,'اختر الصواب: يجب أن نُحسن …… الثروة المائية.','استثمارَ','إستثمارَ','أستثمارَ','استثمارْ'],
+['i1',3,'اختر الصواب: أدّت قلّة الأمطار إلى …… منسوب المياه.','انخفاضِ','إنخفاضِ','أنخفاضِ','انخفاظِ'],
+['i1',3,'كم فعلًا يبدأ بهمزة وصل؟ (انطلق، أكرم، استخرج، أحسن)','اثنان','واحد','ثلاثة','أربعة'],
+['i1',3,'مصدر الفعل (أنجزَ):','إنجاز','انجاز','أنجاز','إنجاذ'],
+['i1',3,'أيّ الكلمات كُتبت خطأً؟','إجتماع','اجتماع','إعلان','استقبال'],
+/* ---------- حذف الألف من ابن وابنة ---------- */
+['i2',1,'تُحذف ألف (ابن) إذا وقعت بين علمين:','الثاني أبٌ للأول','الأول أبٌ للثاني','في أول السطر','بعد اسم إشارة'],
+['i2',1,'تُحذف ألف (ابن) و(ابنة) إذا سبقتهما:','ياء النداء','واو العطف','لام الجر','باء الجر'],
+['i2',1,'الصواب: عمرُ …… الخطاب.','بنُ','ابنُ','إبنُ','أبنُ'],
+['i2',1,'الصواب: يا …… الوطن سارعي لطلب العلم.','بنةَ','ابنةَ','إبنةَ','أبنةَ'],
+['i2',1,'الصواب: خالدُ …… الوليد.','بنُ','ابنُ','إبنُ','أبنُ'],
+['i2',1,'الصواب: يا …… الإسلام كن قويًّا.','بنَ','ابنَ','إبنَ','أبنَ'],
+['i2',1,'الصواب: ما أروع خطّكَ يا …… عمّي!','بنَ','ابنَ','إبنَ','أبنَ'],
+['i2',1,'الصواب: أخي و…… أختي ذهبا إلى العمرة.','ابنُ','بنُ','إبنُ','أبنُ'],
+['i2',2,'سبب الحذف في: عثمانُ بنُ عفانَ من المبشّرين بالجنة.','بين علمين الثاني أبٌ للأول','سبقتها ياء النداء','وقعت أول الجملة','لا سبب للحذف'],
+['i2',2,'سبب الحذف في: يا بنةَ الوطن سارعي لطلب العلم.','سبقتها ياء النداء','بين علمين الثاني أبٌ للأول','وقعت آخر الجملة','لا سبب للحذف'],
+['i2',2,'الصواب: ذهبت أختي مع …… عمّتي إلى المنتزه.','ابنةِ','بنةِ','إبنةِ','أبنةِ'],
+['i2',2,'الصواب: أنتِ …… الكرام المعروفة بحسن أخلاقها.','ابنةُ','بنةُ','إبنةُ','أبنةُ'],
+['i2',2,'الصواب: عليُّ …… أبي طالب.','بنُ','ابنُ','إبنُ','أبنُ'],
+['i2',2,'الصواب: اشتهر الخليفة عمرُ …… عبد العزيز بالزهد.','بنُ','ابنُ','إبنُ','أبنُ'],
+['i2',2,'الصواب: يا …… عمّتي ثابري على الاجتهاد.','بنةَ','ابنةَ','إبنةَ','أبنةَ'],
+['i2',2,'الصواب: بُني الجامع الأموي في عهد الوليد …… عبد الملك.','بنِ','ابنِ','إبنِ','أبنِ'],
+['i2',2,'الصواب: نهضت البحرين في عهد الشيخ عيسى …… سلمان آل خليفة.','بنِ','ابنِ','إبنِ','أبنِ'],
+['i2',3,'في أيّ جملة تبقى ألف (ابن)؟','هذا ابنُ جارِنا','يا بنَ الكرام','عمرُ بنُ الخطاب','خالدُ بنُ الوليد'],
+['i2',3,'اختر المكتوبة صحيحًا:','محمدٌ ابنُ أخي','عمرٌو ابنُ العاص','عليٌّ ابنُ أبي طالب','يا ابنَ العم'],
+['i2',3,'لماذا بقيت الألف في: (ابنُ سينا عالمٌ مشهور)؟','لم تقع بين علمين','سبقتها ياء النداء','وقعت بين علمين','لأنها مؤنثة'],
+['i2',3,'الصواب: قال: لله ما أجلّكِ يا …… الصدّيق!','بنةَ','ابنةَ','إبنةَ','أبنةَ'],
+['i2',3,'متى تثبت ألف (ابن) في الكتابة؟','إذا لم يتحقق شرط الحذف','إذا سبقتها (يا)','إذا وقعت بين علمين','لا تثبت أبدًا'],
+/* ---------- قصيدة بلد الشراع ---------- */
+['q1',1,'يتغنّى الشاعر في القصيدة بـ:','أمجاد البحرين','جمال الصحراء','فصل الربيع','رحلة الحج'],
+['q1',1,'معنى (الشراع):','السفينة','الشاطئ','الموج','الصيّاد'],
+['q1',1,'معنى (المعالي):','الرفعة والسيادة','الأمواج العالية','الجبال','الأحلام'],
+['q1',1,'معنى (الربابنة):','قادة السفن','صيادو اللؤلؤ','التجّار','الأطفال'],
+['q1',1,'معنى (تروي):','تحكي','تسقي','تبكي','تُخفي'],
+['q1',1,'معنى (شمّروا):','استعدّوا','تكاسلوا','ابتعدوا','ناموا'],
+['q1',1,'معنى (النائيات):','البعيدات','القريبات','الجميلات','الهادئات'],
+['q1',1,'معنى (السَّنا):','الضوء','العلوّ','السفينة','الليل'],
+['q1',1,'معنى (ريح صرصر):','ريح شديدة عاتية','نسيم لطيف','مطر غزير','ريح دافئة'],
+['q1',1,'معنى (يختال):','يتمايل','يغرق','يتوقف','يُسرع'],
+['q1',2,'(بلدَ الشراع) أسلوب:','نداء','تفضيل','نفي','أمر'],
+['q1',2,'أداة النداء المحذوفة في (بلد الشراع):','يا','أيا','هيا','أ'],
+['q1',2,'(أوّل موطن) أسلوب:','تفضيل','نداء','نفي','تعجّب'],
+['q1',2,'(لم يُقهَر) أسلوب:','نفي','نداء','تفضيل','شرط'],
+['q1',2,'(هيّا) اسم فعل أمر يفيد:','التحفيز والحثّ','النفي','التعجّب','الاستفهام'],
+['q1',2,'المهنة التي أشار إليها الشاعر ومارسها أهل الخليج قديمًا:','الغوص على اللؤلؤ','الزراعة','الرعي','صناعة الفخّار'],
+['q1',2,'شبّه الشاعر الشواطئ بـ:','إنسان يتحدّث','سفينة','نخلة','طائر'],
+['q1',2,'شبّه الشاعر لون الشواطئ بلون:','اللؤلؤ','الذهب','الرمل','المرجان'],
+['q1',2,'شبّه الشاعر الشراع وهو يخفق من بعيد بـ:','الرؤيا (الحلم)','النجم','الشمس','الجبل'],
+['q1',2,'وشبّه الشراع أيضًا بـ:','الفراشة','النسر','الحمامة','السحابة'],
+['q1',3,'فكرة الأبيات (1-2):','التغنّي بأمجاد الوطن','وصف مشهد الإبحار','حبّ الوطن','دور الشباب'],
+['q1',3,'فكرة الأبيات (3-6):','دور الشباب في بناء الوطن','وصف مشهد الإبحار','التغنّي بالأمجاد','وصف الصيد'],
+['q1',3,'فكرة الأبيات (7-9):','حبّ الوطن وتحقيق حلم المجد','وصف الشواطئ','دور الربابنة','وصف الرياح'],
+['q1',3,'فكرة الأبيات (10-12):','وصف مشهد الإبحار','دور الشباب','التغنّي بالأمجاد','الحنين إلى الأهل'],
+['q1',3,'نيلُ المطالب في القصيدة يكون بـ:','الكدّ والجدّ','التمنّي','الانتظار','الحظّ'],
+['q1',3,'(المُنى لم تبتسم) شبّه الشاعر الآمال بـ:','إنسان يبتسم','سفينة تبحر','شمس تشرق','طائر يغرّد'],
+['q1',3,'من القيم التي تضمّنتها القصيدة:','حبّ الوطن والعمل','الكسل والراحة','التواكل','الخوف من البحر'],
+['q1',3,'تدلّ كلمات (المعالي، العُلا، سادوا) على:','السبق وعلوّ المنزلة','الحزن','الخوف','الفقر'],
+['q1',3,'نادى الشاعر البحرين بـ(بلد الشراع) للدلالة على:','عمق صلتها بالبحر','كثرة جبالها','كثرة نخيلها','بُعدها عن البحر'],
+['q1',3,'ما الذي لا تُضعفه المسافات عند الشاعر؟','حبّه للوطن','قوّة الشراع','موج البحر','صوت الريح'],
+['q1',3,'الضعف والتواكل في القصيدة لا يُخلّفان إلّا:','ضياع الأحلام','تحقيق المجد','الثروة','الفرح']
+];
+
+/* المحقّق: [المرحلة, الجملة, الكلمة الخطأ, التصويب, بديل خطأ, بديل خطأ] */
+const DET_N = [
+[1,'ذهبوا الطلابُ إلى المكتبة','ذهبوا','ذهبَ','ذهبا','ذهبْنَ'],
+[1,'اشترك اللاعبينَ في المباراة','اللاعبينَ','اللاعبونَ','اللاعبَيْنِ','اللاعبِ'],
+[1,'زرتُ متحفانِ في القاهرة','متحفانِ','متحفَيْنِ','متحفونَ','متاحفُ'],
+[1,'المعلماتُ حضرَ الاجتماعَ','حضرَ','حضَرْنَ','حضروا','حضرا'],
+[1,'نجحَ الطالبانِ المجتهدونَ','المجتهدونَ','المجتهدانِ','المجتهدينَ','المجتهدَيْنِ'],
+[1,'الولدانِ لعبَ في الحديقة','لعبَ','لعبا','لعبوا','لعبْنَ'],
+[1,'سلّمتُ على المعلمونَ','المعلمونَ','المعلمينَ','المعلمانِ','المعلماتُ'],
+[1,'رأيتُ الطالباتَ في الساحة','الطالباتَ','الطالباتِ','الطالباتُ','الطالبونَ'],
+[1,'كَتَبَ الدرسُ على السبورة','كَتَبَ','كُتِبَ','كَتَبا','كَتَبوا'],
+[1,'تطير الطائرةُ بمحرّكانِ','بمحرّكانِ','بمحرّكَيْنِ','بمحرّكونَ','بمحرّكاتٌ'],
+[2,'يُشْرَبُ الحليبَ كلَّ صباح','الحليبَ','الحليبُ','الحليبِ','حليبًا'],
+[2,'سافروا الطبيبانِ مع بعثة الحج','سافروا','سافرَ','سافرا','سافرَتا'],
+[2,'الحجّاجُ يدعو ربَّهم بخشوع','يدعو','يدعونَ','يدعوانِ','تدعو'],
+[2,'أثنيتُ على المجتهدونَ','المجتهدونَ','المجتهدينَ','المجتهدانِ','المجتهدُ'],
+[2,'شاهدتُ عصافيرُ فوق الشجرة','عصافيرُ','عصافيرَ','عصافيرِ','عصفورونَ'],
+[2,'كرّمَتِ المديرةُ المعلماتَ المجدّاتِ','المعلماتَ','المعلماتِ','المعلماتُ','المعلمونَ'],
+[2,'نالَ الأديبُ جائزتانِ','جائزتانِ','جائزتَيْنِ','جائزاتٌ','جائزتونَ'],
+[2,'حُفِظَ القرآنَ في الصدور','القرآنَ','القرآنُ','القرآنِ','قرآنًا'],
+[2,'البناتُ رافقوا والدَهُنَّ','رافقوا','رافَقْنَ','رافقَتْ','رافقا'],
+[2,'يصلّي المسلمينَ في المسجد','المسلمينَ','المسلمونَ','المسلمَيْنِ','المسلماتِ'],
+[3,'رَتَّلَ القرآنُ بصوتٍ جميل','رَتَّلَ','رُتِّلَ','يُرَتِّلُ','رتّلوا'],
+[3,'يُكرَّمُ المتفوقينَ في نهاية العام','المتفوقينَ','المتفوقونَ','المتفوقَيْنِ','المتفوقاتِ'],
+[3,'أُعِدَّ طعامًا للضيوف','طعامًا','طعامٌ','طعامٍ','الطعامَ'],
+[3,'المهندسانِ صمّمَ بنايةً فخمة','صمّمَ','صمّما','صمّموا','صمّمَتا'],
+[3,'يجلسُ الطالبانِ على مقعدانِ','مقعدانِ','مقعدَيْنِ','مقاعدُ','مقعدونَ'],
+[3,'إنّ اللهَ يحبُّ المحسنونَ','المحسنونَ','المحسنينَ','المحسنانِ','المحسناتُ'],
+[3,'يُقدّرُ المواطنونَ رجالُ الأمن','رجالُ','رجالَ','رجالِ','رجلانِ'],
+[3,'تخضرُّ الأشجارَ في فصل الربيع','الأشجارَ','الأشجارُ','الأشجارِ','الشجرانِ'],
+[3,'الحاجّاتُ اشتاقَ إلى الكعبة','اشتاقَ','اشتَقْنَ','اشتاقوا','اشتاقا'],
+[3,'فُرِضَ الصيامَ على المسلمين','الصيامَ','الصيامُ','الصيامِ','صيامًا'],
+[4,'كافأَ المديرُ الموظفونَ المخلصينَ','الموظفونَ','الموظفينَ','الموظفانِ','الموظفاتُ'],
+[4,'الطائرتانِ هبطَتْ في المطار','هبطَتْ','هبطَتا','هبطْنَ','هبطوا'],
+[4,'تُنشَرُ الكتبَ في المعرض','الكتبَ','الكتبُ','الكتبِ','كتبًا'],
+[4,'للمعلماتُ فضلٌ كبير','للمعلماتُ','للمعلماتِ','للمعلماتَ','للمعلمونَ'],
+[4,'شارك المعلمانِ في تسجيل الطلابَ','الطلابَ','الطلابِ','الطلابُ','الطالبونَ'],
+[4,'يُبصرُ الإنسانُ بعينانِ','بعينانِ','بعينَيْنِ','بعيونٌ','بعينونَ'],
+[4,'ركبَ التلاميذُ السياراتَ للذهاب إلى المدرسة','السياراتَ','السياراتِ','السياراتُ','السيارتانِ'],
+[4,'المسلمونَ يحنُّ إلى زيارة مكة','يحنُّ','يحنّونَ','يحنّانِ','تحنُّ'],
+[4,'تُعقَدُ المؤتمراتَ للتشاور','المؤتمراتَ','المؤتمراتُ','المؤتمراتِ','المؤتمرانِ'],
+[4,'وعدَ اللهُ الكافرونَ بالعذاب','الكافرونَ','الكافرينَ','الكافرانِ','الكافراتُ'],
+[5,'المصلّينَ خاشعونَ في صلاتهم','المصلّينَ','المصلّونَ','المصلّيَيْنِ','المصلّياتِ'],
+[5,'بُشِّرَ المؤمنَ الصادقُ بالجنة','المؤمنَ','المؤمنُ','المؤمنِ','المؤمنينَ'],
+[5,'رأيتُ الطالباتِ الخريجاتُ يتكرّمْنَ','الخريجاتُ','الخريجاتِ','الخريجاتَ','الخريجونَ'],
+[5,'أصلحا المهندسانِ الطائرةَ','أصلحا','أصلحَ','أصلحوا','أصلحَتْ'],
+[5,'كُتِبا الدرسانِ على السبورة','كُتِبا','كُتِبَ','كُتِبوا','كَتَبا'],
+[5,'اشترى محمدٌ كلَّ كتابٍ بدينارانِ','بدينارانِ','بدينارَيْنِ','بدينارونَ','بدنانيرُ'],
+[5,'حضرَ المديرونَ الاجتماعَ مع الوزراءُ','الوزراءُ','الوزراءِ','الوزراءَ','الوزيرانِ'],
+[5,'تتبرّعُ المسلماتِ لأعمال الخير','المسلماتِ','المسلماتُ','المسلماتَ','المسلمونَ'],
+[5,'يُكرَّمُ الفائزَيْنِ في الحفل','الفائزَيْنِ','الفائزانِ','الفائزينَ','الفائزاتِ'],
+[5,'السائقونَ يحترمُ قوانينَ المرور','يحترمُ','يحترمونَ','يحترمانِ','تحترمُ']
+];
+const DET_I = [
+[1,'اجتمع الطلاب في إحتفال المدرسة','إحتفال','احتفال','أحتفال','آحتفال'],
+[1,'أكرم الانسانُ ضيفه','الانسانُ','الإنسانُ','الأنسانُ','الآنسانُ'],
+[1,'عمر ابن الخطاب ثاني الخلفاء الراشدين','ابن','بن','إبن','أبن'],
+[1,'إستمع الطالب إلى الدرس','إستمع','استمع','أستمع','آستمع'],
+[1,'اتقن عملك يا بطل','اتقن','أتقن','إتقن','آتقن'],
+[1,'يا ابن الإسلام كن قويًّا','ابن','بن','إبن','أبن'],
+[1,'الاسلام دين السلام','الاسلام','الإسلام','الأسلام','الآسلام'],
+[1,'خالد ابن الوليد قائد شجاع','ابن','بن','إبن','أبن'],
+[1,'إنطلق السباق في الصباح','إنطلق','انطلق','أنطلق','آنطلق'],
+[1,'المؤمنون اخوة متحابّون','اخوة','إخوة','آخوة','إخوت'],
+[2,'إرتفعت نسبة الملوحة في المياه','إرتفعت','ارتفعت','أرتفعت','آرتفعت'],
+[2,'سبق الإسلام المنظمات في اقرار حقوق الإنسان','اقرار','إقرار','أقرار','آقرار'],
+[2,'هذا إمرؤ ذو مروءة وشجاعة','إمرؤ','امرؤ','أمرؤ','آمرؤ'],
+[2,'يجب أن نحسن إستثمار الثروة المائية','إستثمار','استثمار','أستثمار','آستثمار'],
+[2,'يا ابنة الوطن سارعي لطلب العلم','ابنة','بنة','إبنة','أبنة'],
+[2,'اشتهر عمر ابن عبد العزيز بالزهد','ابن','بن','إبن','أبن'],
+[2,'أدت قلة الأمطار إلى إنخفاض منسوب المياه','إنخفاض','انخفاض','أنخفاض','آنخفاض'],
+[2,'اشتهرت البحرين منذ اقدم العصور بنخيلها','اقدم','أقدم','إقدم','آقدم'],
+[2,'ذهبت مع بنة عمتي إلى المنتزه','بنة','ابنة','إبنة','أبنة'],
+[2,'أحسن الى والديك','الى','إلى','ألى','آلى'],
+[3,'أكرم ضيفك وإستقبله بابتسامة','وإستقبله','واستقبله','وأستقبله','وآستقبله'],
+[3,'بُني الجامع في عهد الوليد ابن عبد الملك','ابن','بن','إبن','أبن'],
+[3,'إن الإستماع الجيد مفتاح الفهم','الإستماع','الاستماع','الأستماع','الآستماع'],
+[3,'يحرص أحمد على زيارة اقاربه','اقاربه','أقاربه','إقاربه','آقاربه'],
+[3,'هذا بن جارنا المهذب','بن','ابن','إبن','أبن'],
+[3,'انجز الطالب واجبه مبكرًا','انجز','أنجز','إنجز','آنجز'],
+[3,'قال المعلم: إقرأ النص بصوت واضح','إقرأ','اقرأ','آقرأ','إقرا'],
+[3,'كان إعتماد البحرين على مياه الينابيع','إعتماد','اعتماد','أعتماد','آعتماد'],
+[3,'نهضت البحرين في عهد الشيخ عيسى ابن سلمان','ابن','بن','إبن','أبن'],
+[3,'يحب الأطفال الإبتسامة','الإبتسامة','الابتسامة','الأبتسامة','الآبتسامة'],
+[4,'بدأ الإجتماع في الموعد المحدد','الإجتماع','الاجتماع','الأجتماع','الآجتماع'],
+[4,'يا ابن العم أقبل علينا','ابن','بن','إبن','أبن'],
+[4,'محمد بن أخي طالب مجتهد','بن','ابن','إبن','أبن'],
+[4,'شارك الطلاب في انشاء حديقة المدرسة','انشاء','إنشاء','أنشاء','آنشاء'],
+[4,'الإستعداد للامتحان يبدأ مبكرًا','الإستعداد','الاستعداد','الأستعداد','الآستعداد'],
+[4,'أصدرت الوزارة اعلانا عن المسابقة','اعلانا','إعلانا','أعلانا','آعلانا'],
+[4,'استقبلنا الحجاج بإبتسامة','بإبتسامة','بابتسامة','بأبتسامة','بآبتسامة'],
+[4,'نصحت أسماء إبنها عبد الله','إبنها','ابنها','بنها','أبنها'],
+[4,'يسهم المواطن في انجاح الخطة','انجاح','إنجاح','أنجاح','آنجاح'],
+[4,'ان المحافظة على الماء مسؤولية الجميع','ان','إن','آن','اٍن'],
+[5,'إستعد الحجاج لأداء المناسك','إستعد','استعد','أستعد','آستعد'],
+[5,'يا ابن الكرام اصبر على الشدائد','ابن','بن','إبن','أبن'],
+[5,'عمرو ابن العاص صحابي جليل','ابن','بن','إبن','أبن'],
+[5,'إثنان من الطلاب فازا بالجائزة','إثنان','اثنان','أثنان','آثنان'],
+[5,'بن سينا عالم مشهور','بن','ابن','إبن','أبن'],
+[5,'اكرام الضيف من أخلاق العرب','اكرام','إكرام','أكرام','آكرام'],
+[5,'إنتصر المسلمون في معركة بدر','إنتصر','انتصر','أنتصر','آنتصر'],
+[5,'استخرج الغواصون اللؤلؤ من اعماق البحر','اعماق','أعماق','إعماق','آعماق'],
+[5,'التقى الأصدقاء في إفتتاح المعرض','إفتتاح','افتتاح','أفتتاح','آفتتاح'],
+[5,'قرأت عن هارون الرشيد ابن المهدي','ابن','بن','إبن','أبن']
+];
+
+/* مهندس الجملة: [الفرع, الدرس, المستوى, التلميح, الجملة الصحيحة, كلمة مُضلِّلة] */
+const ENG = [
+['n','n1',1,'جملة فعلية','ذهبَ الطالبانِ إلى المكتبةِ','ذهبا'],
+['n','n1',1,'فعل مفرد ثم فاعل مثنّى','رافقَتِ المذيعتانِ البعثةَ الإعلاميةَ','رافقَتا'],
+['n','n1',1,'جملة فعلية','يحتفلُ المسلمونَ بعيدِ الأضحى','يحتفلونَ'],
+['n','n1',2,'فعل مفرد ثم فاعل جمع','يستعدُّ المسلمونَ لأداءِ فريضةِ الحجِّ','يستعدّونَ'],
+['n','n1',2,'جملة فعلية','سافرَ الطبيبانِ مع بعثةِ الحجِّ','سافرا'],
+['n','n2',1,'فعل مبنيّ للمجهول','كُتِبَ الدرسُ على السبورةِ','الدرسَ'],
+['n','n2',2,'فعل مبنيّ للمجهول','يُنفَقُ المالُ في وجوهِ الخيرِ','المالَ'],
+['n','n2',3,'نائب فاعل مثنّى','كُرِّمَ الفائزانِ في الحفلِ','الفائزَيْنِ'],
+['n','n2',3,'نائب فاعل جمع','يُكرَّمُ المتفوقونَ في نهايةِ العامِ','المتفوقينَ'],
+['n','n3',1,'مثنّى منصوب','زرتُ متحفَيْنِ في المدينةِ','متحفانِ'],
+['n','n3',2,'مثنّى مرفوع','فازَتْ طالبتانِ في المسابقةِ','طالبتَيْنِ'],
+['n','n3',2,'مثنّى مجرور','يجلسُ الطالبانِ على مقعدَيْنِ','مقعدانِ'],
+['n','n4',1,'جمع مذكّر سالم مجرور','أثنى المعلمُ على المجتهدينَ','المجتهدونَ'],
+['n','n4',2,'جمع مذكّر سالم مرفوع','يتعاونُ المواطنونَ مع رجالِ الأمنِ','المواطنينَ'],
+['n','n4',3,'جمع مذكّر سالم','يحترمُ السائقونَ قوانينَ المرورِ','السائقينَ'],
+['n','n5',1,'جمع مؤنّث سالم مرفوع','تتبرّعُ المسلماتُ لأعمالِ الخيرِ','المسلماتِ'],
+['n','n5',2,'جمع مؤنّث سالم منصوب','كرّمَتِ المديرةُ المعلماتِ المجدّاتِ','المعلماتَ'],
+['n','n6',1,'جمع تكسير مرفوع','تلمعُ النجومُ في السماءِ','النجومَ'],
+['n','n6',2,'جمع تكسير مرفوع','تخضرُّ الأشجارُ في فصلِ الربيعِ','الأشجارَ'],
+['n','n6',3,'جمع تكسير منصوب','شاهدَتْ مريمُ عصافيرَ فوق الشجرةِ','عصافيرُ'],
+['n','n6',3,'جملة اسمية','الأثرياءُ يمدّونَ يدَ العونِ إلى الفقراءِ','يمدُّ'],
+['i','i1',1,'همزة وصل','استمعَ الطلابُ إلى الدرسِ','إستمعَ'],
+['i','i1',1,'همزة قطع','أتقنَ الطالبُ عملَهُ','اتقنَ'],
+['i','i1',2,'همزة وصل','ارتفعَتْ نسبةُ الملوحةِ في المياهِ','إرتفعَتْ'],
+['i','i1',2,'همزة قطع','أكرِمْ ضيفَكَ يا صديقي','اكرِمْ'],
+['i','i1',3,'همزة قطع','سبقَ الإسلامُ إلى إقرارِ حقوقِ الإنسانِ','اقرارِ'],
+['i','i1',3,'همزة وصل','يجبُ أن نحسنَ استثمارَ الثروةِ المائيةِ','إستثمارَ'],
+['i','i2',1,'ابن بين علمين','عمرُ بنُ الخطابِ خليفةٌ عادلٌ','ابنُ'],
+['i','i2',2,'ابنة بعد النداء','يا بنةَ الوطنِ سارعي إلى العلمِ','ابنةَ'],
+['i','i2',3,'ابن لا تُحذف ألفها','هذا ابنُ جارِنا المهذّبُ','بنُ']
+];
+
+/* مكتبة الإعراب: كل كتاب ١٠ جمل؛ كل كلمة [الكلمة, الموقع, العلامة] (العلامة من الكتاب ٣) */
+const LIB = [
+/* الكتاب ١ — علامة الإعراب فقط */
+[ [['كتبَ','فعل'],['الطالبُ','فاعل','الضمة'],['الدرسَ','مفعول به','الفتحة'],['في','حرف جر'],['الصفِّ','اسم مجرور','الكسرة']],
+  [['الحاجُّ','مبتدأ','الضمة'],['مسرورٌ','خبر','الضمة']],
+  [['فازَ','فعل'],['الطالبانِ','فاعل','الألف'],['في','حرف جر'],['المسابقةِ','اسم مجرور','الكسرة']],
+  [['شكرَ','فعل'],['المعلمُ','فاعل','الضمة'],['الطلابَ','مفعول به','الفتحة'],['على','حرف جر'],['الاجتهادِ','اسم مجرور','الكسرة']],
+  [['المسلمونَ','مبتدأ','الواو'],['متعاونونَ','خبر','الواو'],['في','حرف جر'],['الخيرِ','اسم مجرور','الكسرة']],
+  [['قرأَ','فعل'],['محمدٌ','فاعل','الضمة'],['الكتابَ','مفعول به','الفتحة'],['في','حرف جر'],['المكتبةِ','اسم مجرور','الكسرة']],
+  [['الأشجارُ','مبتدأ','الضمة'],['مثمرةٌ','خبر','الضمة']],
+  [['يحبُّ','فعل'],['الطفلُ','فاعل','الضمة'],['اللعبَ','مفعول به','الفتحة'],['في','حرف جر'],['الحديقةِ','اسم مجرور','الكسرة']],
+  [['الطالباتُ','مبتدأ','الضمة'],['مجتهداتٌ','خبر','الضمة'],['في','حرف جر'],['الدراسةِ','اسم مجرور','الكسرة']],
+  [['سافرَ','فعل'],['الطبيبُ','فاعل','الضمة'],['إلى','حرف جر'],['المدينةِ','اسم مجرور','الكسرة']] ],
+/* الكتاب ٢ — علامة الإعراب فقط */
+[ [['كُتِبَ','فعل'],['الدرسُ','نائب فاعل','الضمة'],['على','حرف جر'],['السبورةِ','اسم مجرور','الكسرة']],
+  [['يُشرَبُ','فعل'],['الحليبُ','نائب فاعل','الضمة'],['في','حرف جر'],['الصباحِ','اسم مجرور','الكسرة']],
+  [['جلسَ','فعل'],['الطالبانِ','فاعل','الألف'],['في','حرف جر'],['الصفِّ','اسم مجرور','الكسرة']],
+  [['رجالُ','مبتدأ','الضمة'],['الأمنِ','مضاف إليه','الكسرة'],['مخلصونَ','خبر','الواو']],
+  [['فُتِحَ','فعل'],['بابُ','نائب فاعل','الضمة'],['المدرسةِ','مضاف إليه','الكسرة']],
+  [['زارَ','فعل'],['الصديقانِ','فاعل','الألف'],['معرضَ','مفعول به','الفتحة'],['الكتابِ','مضاف إليه','الكسرة']],
+  [['أثنى','فعل'],['المديرُ','فاعل','الضمة'],['على','حرف جر'],['المجتهدينَ','اسم مجرور','الياء']],
+  [['نظرَ','فعل'],['الولدُ','فاعل','الضمة'],['إلى','حرف جر'],['نجومِ','اسم مجرور','الكسرة'],['السماءِ','مضاف إليه','الكسرة']],
+  [['تُعقَدُ','فعل'],['المؤتمراتُ','نائب فاعل','الضمة'],['في','حرف جر'],['المدينةِ','اسم مجرور','الكسرة']],
+  [['كتابُ','مبتدأ','الضمة'],['العلومِ','مضاف إليه','الكسرة'],['مفيدٌ','خبر','الضمة']] ],
+/* الكتاب ٣ */
+[ [['نجحَ','فعل'],['الطالبانِ','فاعل','الألف']],
+  [['كرّمَ','فعل'],['المديرُ','فاعل','الضمة'],['المعلمَيْنِ','مفعول به','الياء']],
+  [['المسافرونَ','مبتدأ','الواو'],['قادمونَ','خبر','الواو']],
+  [['شاهدَ','فعل'],['المعلمُ','فاعل','الضمة'],['الطالباتِ','مفعول به','الكسرة']],
+  [['يُكرَّمُ','فعل'],['المتفوقونَ','نائب فاعل','الواو']],
+  [['سلّمَ','فعل'],['المديرُ','فاعل','الضمة'],['على','حرف جر'],['الضيفَيْنِ','اسم مجرور','الياء']],
+  [['الطالباتُ','مبتدأ','الضمة'],['مجتهداتٌ','خبر','الضمة']],
+  [['تخضرُّ','فعل'],['الأشجارُ','فاعل','الضمة']],
+  [['كُرِّمَ','فعل'],['الفائزانِ','نائب فاعل','الألف']],
+  [['يتعاونُ','فعل'],['المواطنونَ','فاعل','الواو']] ],
+/* الكتاب ٤ */
+[ [['يحترمُ','فعل'],['السائقونَ','فاعل','الواو'],['القوانينَ','مفعول به','الفتحة']],
+  [['شاهدَتْ','فعل'],['مريمُ','فاعل','الضمة'],['عصافيرَ','مفعول به','الفتحة']],
+  [['اشترى','فعل'],['محمدٌ','فاعل','الضمة'],['كتابَيْنِ','مفعول به','الياء']],
+  [['أثنى','فعل'],['المعلمُ','فاعل','الضمة'],['على','حرف جر'],['المجتهدينَ','اسم مجرور','الياء']],
+  [['يُنفَقُ','فعل'],['المالُ','نائب فاعل','الضمة'],['في','حرف جر'],['الخيرِ','اسم مجرور','الكسرة']],
+  [['الطبيبانِ','مبتدأ','الألف'],['ماهرانِ','خبر','الألف']],
+  [['تُكرِّمُ','فعل'],['المديرةُ','فاعل','الضمة'],['المعلماتِ','مفعول به','الكسرة']],
+  [['يصلّي','فعل'],['المسلمونَ','فاعل','الواو'],['في','حرف جر'],['المساجدِ','اسم مجرور','الكسرة']],
+  [['رُتِّلَتْ','فعل'],['سورتانِ','نائب فاعل','الألف']],
+  [['يحبُّ','فعل'],['اللهُ','فاعل','الضمة'],['المحسنينَ','مفعول به','الياء']] ],
+/* الكتاب ٥ */
+[ [['يُقدِّرُ','فعل'],['المواطنونَ','فاعل','الواو'],['رجالَ','مفعول به','الفتحة'],['الأمنِ','مضاف إليه','الكسرة']],
+  [['كُرِّمَ','فعل'],['المعلمونَ','نائب فاعل','الواو'],['في','حرف جر'],['الحفلِ','اسم مجرور','الكسرة']],
+  [['يجلسُ','فعل'],['الطالبانِ','فاعل','الألف'],['على','حرف جر'],['مقعدَيْنِ','اسم مجرور','الياء']],
+  [['أُسنِدَتْ','فعل'],['مسؤولياتٌ','نائب فاعل','الضمة'],['إلى','حرف جر'],['رجالِ','اسم مجرور','الكسرة'],['الأمنِ','مضاف إليه','الكسرة']],
+  [['تُشجِّعُ','فعل'],['المعلماتُ','فاعل','الضمة'],['الطالباتِ','مفعول به','الكسرة']],
+  [['أعدَّ','فعل'],['الطبّاخانِ','فاعل','الألف'],['طعامَ','مفعول به','الفتحة'],['الغداءِ','مضاف إليه','الكسرة']],
+  [['حضرَ','فعل'],['المديرونَ','فاعل','الواو'],['اجتماعَ','مفعول به','الفتحة'],['الوزراءِ','مضاف إليه','الكسرة']],
+  [['يُكرَّمُ','فعل'],['أبناءُ','نائب فاعل','الضمة'],['الوطنِ','مضاف إليه','الكسرة']],
+  [['شاركَ','فعل'],['المعلمانِ','فاعل','الألف'],['في','حرف جر'],['تسجيلِ','اسم مجرور','الكسرة'],['الطلابِ','مضاف إليه','الكسرة']],
+  [['المصلّونَ','مبتدأ','الواو'],['خاشعونَ','خبر','الواو']] ]
+];
+const ROLES = ['فعل','فاعل','نائب فاعل','مفعول به','مبتدأ','خبر','حرف جر','اسم مجرور','مضاف إليه'];
+const SIGNS = ['الضمة','الفتحة','الكسرة','الألف','الواو','الياء'];
+
+/* أسماء طلاب الصف السادس — المجموعات الخمس */
+const GROUPS = [
+ ['المجموعة الأولى',['بكيل فهمي','ماجد وسيم','علي حمدي','محمد شجاع','عبدالرحمن عبدالرحيم','عمر عبدالجليل']],
+ ['المجموعة الثانية',['صقر مسعود','راشد عبدالله','يعقوب حسن','يعقوب محمد','عمر البلوشي','محمد الدوسري']],
+ ['المجموعة الثالثة',['عبدالرحمن محمود','أصيل الزهراني','حمد العماش','عادل نسيم','خالد عبدالرشيد','أحمد البوعركي']],
+ ['المجموعة الرابعة',['عماد العنزي','محمد النوبي','أحد محمد','عمر يوسف','فهد إبراهيم']],
+ ['المجموعة الخامسة',['محمد علي','محمد أمين','وسام الحاج','علي فاروق','عيد ثاني','أحمد صالح']]
+];
+
+/* خرائط القواعد (الجائزة النهائية) */
+const MAP_N = {c:'قواعد النحو', k:[
+ {t:'إفراد الفعل مع الفاعل', r:['يبقى الفعل مفردًا إذا تقدّم على الفاعل','يطابق الفعلُ الاسمَ إذا تقدّم الاسم عليه','نجحَ الطلابُ ← الطلابُ نجحوا']},
+ {t:'نائب الفاعل', r:['اسم مرفوع يحلّ محلّ الفاعل بعد حذفه','الماضي: ضمّ الأول وكسر ما قبل الآخر (كُتِبَ)','المضارع: ضمّ الأول وفتح ما قبل الآخر (يُكتَبُ)']},
+ {t:'إعراب المثنّى', r:['يدلّ على اثنين بزيادة (انِ) أو (ينِ)','يُرفع بالألف','يُنصب ويُجرّ بالياء']},
+ {t:'جمع المذكّر السالم', r:['زيادة (ونَ) أو (ينَ) وسلامة المفرد','يُرفع بالواو','يُنصب ويُجرّ بالياء']},
+ {t:'جمع المؤنّث السالم', r:['زيادة (ألف وتاء) على المفرد','يُرفع بالضمة','يُنصب ويُجرّ بالكسرة']},
+ {t:'جمع التكسير', r:['تتغيّر صورة مفرده','للمذكّر والمؤنّث','يُرفع بالضمة ويُنصب بالفتحة ويُجرّ بالكسرة']}
+]};
+const MAP_I = {c:'قواعد الإملاء', k:[
+ {t:'همزة الوصل', r:['تُنطق في البدء وتسقط في الوصل وتُكتب (ا)','ماضي الخماسي والسداسي وأمرهما ومصدرهما','أمر الثلاثي: اكتبْ، (ال) التعريف','اسم، ابن، ابنة، اثنان، امرؤ']},
+ {t:'همزة القطع', r:['تُكتب وتُنطق دائمًا (أ / إ)','ماضي الرباعي وأمره ومصدره: أكرمَ، إكرام','الضمائر: أنا، أنتَ — والحروف: إلى، إنّ']},
+ {t:'حذف ألف ابن', r:['بين علمين الثاني أبٌ للأول: عمرُ بنُ الخطاب','بعد ياء النداء: يا بنَ الكرام']},
+ {t:'حذف ألف ابنة', r:['بعد ياء النداء: يا بنةَ الوطن','وتثبت في غير ذلك: ذهبت مع ابنة عمّي']}
+]};
+
+/* أدلّة المحقق (تُزيل اللبس وتوجّه نظر الطالب) — بالترتيب نفسه */
+const CLUE_N = [
+'الفعل تقدّم على فاعله الظاهر.','انظر إلى الفاعل الجمع: ما علامة رفعه؟','الكلمة مفعول به مثنّى.','الاسم تقدّم على الفعل، فهل طابقه الفعل؟','الصفة تتبع الموصوف في العدد.',
+'الاسم المثنّى تقدّم على الفعل.','ابحث عن اسم مجرور بحرف الجر.','جمع مؤنث سالم منصوب: ما علامة نصبه؟','الدرس لا يكتب نفسه! الفعل يحتاج إلى بنائه للمجهول.','اسم مثنّى مجرور بالباء.',
+'الفعل مبنيّ للمجهول، فما حكم الاسم بعده؟','الفعل تقدّم على فاعله المثنّى.','اسم جمع تقدّم على الفعل.','جمع مذكّر سالم مجرور.','جمع تكسير وقع مفعولًا به.',
+'جمع مؤنّث سالم وقع مفعولًا به.','مثنّى وقع مفعولًا به.','الاسم بعد الفعل المبنيّ للمجهول نائب فاعل.','الفعل بعد جمع المؤنّث.','الفاعل جمع مذكّر سالم.',
+'القرآن لا يرتّل نفسه! انظر إلى ضبط الفعل.','نائب فاعل جمع مذكّر سالم.','نائب الفاعل مرفوع دائمًا.','اسم مثنّى تقدّم على الفعل.','اسم مثنّى بعد حرف الجر.',
+'جمع مذكّر سالم وقع مفعولًا به.','جمع تكسير وقع مفعولًا به.','جمع تكسير وقع فاعلًا.','جمع مؤنّث تقدّم على الفعل.','نائب الفاعل بعد الفعل المبنيّ للمجهول.',
+'انظر إلى المفعول به (الجمع) بعد الفاعل مباشرة.','مثنّى مؤنّث تقدّم على الفعل.','نائب فاعل جمع تكسير.','اسم مجرور باللام في أول الجملة.','الكلمة الأخيرة مضاف إليه.',
+'اسم مثنّى مجرور بالباء.','جمع مؤنّث سالم وقع مفعولًا به.','جمع مذكّر تقدّم على الفعل.','نائب فاعل جمع مؤنّث سالم.','جمع مذكّر سالم وقع مفعولًا به.',
+'المبتدأ في أول الجملة جمع مذكّر سالم.','نائب الفاعل يأتي بعد الفعل المبنيّ للمجهول مباشرة.','الكلمة صفة لـ(الطالباتِ) المنصوبة.','الفعل تقدّم على فاعله المثنّى.','الفعل المبنيّ للمجهول تقدّم على نائب فاعله المثنّى.',
+'اسم مثنّى مجرور بالباء.','الاسم بعد (مع) مضاف إليه مجرور.','الفاعل جمع مؤنّث سالم.','نائب فاعل مثنّى.','جمع مذكّر تقدّم على الفعل.'];
+const CLUE_I = [
+'الكلمة مصدر لفعل خماسي (احتفل).','الكلمة ليست من الأسماء التي تبدأ بهمزة وصل.','(ابن) بين علمين، والثاني أبٌ للأول.','الكلمة فعل ماضٍ سداسي.','الكلمة فعل أمر من الرباعي (أتقنَ).',
+'(ابن) جاءت بعد ياء النداء.','الكلمة مصدر للفعل الرباعي (أسلمَ).','(ابن) بين علمين، والثاني أبٌ للأول.','الكلمة فعل ماضٍ خماسي.','الكلمة جمع (أخ)، وليست من الأسماء ذات همزة الوصل.',
+'الكلمة فعل ماضٍ خماسي.','الكلمة مصدر للفعل الرباعي (أقرَّ).','الكلمة من الأسماء التي تبدأ بهمزة وصل.','الكلمة مصدر لفعل سداسي.','(ابنة) جاءت بعد ياء النداء.',
+'(ابن) بين علمين، والثاني أبٌ للأول.','الكلمة مصدر لفعل خماسي.','الكلمة اسم تفضيل على وزن (أفعل).','لا نداء ولا علمان — فهل تُحذف الألف؟','الكلمة حرف جر.',
+'الكلمة فعل أمر من السداسي (استقبل).','(ابن) بين علمين، والثاني أبٌ للأول.','الكلمة مصدر لفعل سداسي.','الكلمة جمع على وزن (أفعال).','(جارنا) ليس علمًا — فهل تُحذف الألف؟',
+'الكلمة فعل ماضٍ رباعي.','الكلمة فعل أمر من فعل ثلاثي.','الكلمة مصدر لفعل خماسي.','(ابن) بين علمين، والثاني أبٌ للأول.','الكلمة مصدر لفعل خماسي.',
+'الكلمة مصدر لفعل خماسي.','(ابن) جاءت بعد ياء النداء.','(أخي) ليس علمًا — فهل تُحذف الألف؟','الكلمة مصدر للفعل الرباعي (أنشأ).','الكلمة مصدر لفعل سداسي.',
+'الكلمة مصدر للفعل الرباعي (أعلن).','الكلمة مصدر خماسي سبقه حرف جر.','(ابن) من الأسماء التي تبدأ بهمزة وصل.','الكلمة مصدر للفعل الرباعي (أنجح).','الكلمة حرف توكيد في أول الجملة.',
+'الكلمة فعل ماضٍ سداسي.','(ابن) جاءت بعد ياء النداء.','(ابن) بين علمين، والثاني أبٌ للأول.','الكلمة من الأسماء التي تبدأ بهمزة وصل.','(ابن) في أول الجملة، لم تقع بين علمين ولم يسبقها نداء.',
+'الكلمة مصدر لفعل رباعي.','الكلمة فعل ماضٍ خماسي.','الكلمة جمع على وزن (أفعال).','الكلمة مصدر لفعل سداسي.','(ابن) بين علمين، والثاني أبٌ للأول.'];
+DET_N.forEach((d, i) => d[6] = CLUE_N[i]); DET_I.forEach((d, i) => d[6] = CLUE_I[i]);
+
+/* ===== رسومات الشخصيات (SVG بأسلوب clipart مظلّل) ===== */
+let _gid=0;
+const CHALK='#f4f1e8';
+function chalkF(id,seed){return `<filter id="${id}" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="${seed}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="${seed+7}" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3 0 0 0 2.75" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>`}
+function kid(o={}){
+  const id='k'+(++_gid), O=CHALK, SW=3.4;
+  const skin=o.skin||'#f6cdb0', skinD=o.skinD||'#d9a07c', hair=o.hair||'#6b4a3a';
+  const shirt=o.shirt||'#2f6fde', shirtD=o.shirtD||'#1d47a1', pants=o.pants||'#34495e', shoe=o.shoe||'#5a3620';
+  const pose=o.pose||'wave', hat=o.hat||'none', acc=o.acc||'none';
+  const st=`stroke="${O}" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round"`;
+  const defs=`<defs>
+  <radialGradient id="${id}s" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="${lighten(skin,25)}"/><stop offset=".6" stop-color="${skin}"/><stop offset="1" stop-color="${skinD}"/></radialGradient>
+  <linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${lighten(shirt,28)}"/><stop offset=".5" stop-color="${shirt}"/><stop offset="1" stop-color="${shirtD}"/></linearGradient>
+  <linearGradient id="${id}p" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${lighten(pants,20)}"/><stop offset="1" stop-color="${shade(pants,15)}"/></linearGradient>
+  <linearGradient id="${id}h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${lighten(hair,35)}"/><stop offset="1" stop-color="${hair}"/></linearGradient>
+  <radialGradient id="${id}i" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#9a6234"/><stop offset=".7" stop-color="#5a3216"/><stop offset="1" stop-color="#2a160a"/></radialGradient>
+  <linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#d7e0ea"/><stop offset=".7" stop-color="#93a5b9"/><stop offset="1" stop-color="#5d6f84"/></linearGradient>
+  <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".5" stop-color="#f5b820"/><stop offset="1" stop-color="#b67a00"/></linearGradient>
+  ${chalkF(id+'k',_gid)}
+  <clipPath id="${id}c"><path d="M54 86 Q54 40 100 40 Q146 40 146 86 Q146 128 120 138 Q100 145 80 138 Q54 128 54 86Z"/></clipPath>
+  </defs>`;
+  const shadow=`<path d="M44 262 Q100 252 156 262" stroke="${CHALK}" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/>`;
+  // الساقان والحذاء
+  const shoeP=(x,f)=>`<path d="M${x-15} 246 Q${x-16} 236 ${x-6} 236 L${x+8} 236 Q${x+18} 240 ${x+17} 250 L${x-15} 250Z" fill="${shoe}" ${st}/><path d="M${x-15} 250 L${x+17} 250" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M${x-6} 240 q4 -3 8 0" stroke="${lighten(shoe,40)}" stroke-width="2" fill="none"/>`;
+  let legs=`<path d="M78 198 L98 198 L97 240 L80 240Z" fill="url(#${id}p)" ${st}/><path d="M102 198 L122 198 L120 240 L103 240Z" fill="url(#${id}p)" ${st}/><path d="M88 206 L88 236 M112 206 L112 236" stroke="${shade(pants,30)}" stroke-width="2" opacity=".5"/>${shoeP(86)}${shoeP(114)}`;
+  if(o.thobe) legs=shoeP(86)+shoeP(114);
+  // الجسم
+  let torso=o.thobe
+   ? `<path d="M62 152 Q100 132 138 152 L148 242 Q100 254 52 242Z" fill="url(#${id}b)" ${st}/><path d="M100 142 L100 198" stroke="${shirtD}" stroke-width="2.5"/><circle cx="100" cy="156" r="2.6" fill="${O}"/><circle cx="100" cy="168" r="2.6" fill="${O}"/><path d="M76 176 Q72 210 70 238 M126 176 Q130 210 132 238 M100 206 Q98 226 100 246" stroke="${shirtD}" stroke-width="2" fill="none" opacity=".45"/>`
+   : `<path d="M64 152 Q100 134 136 152 L142 206 Q100 218 58 206Z" fill="url(#${id}b)" ${st}/><path d="M84 142 L100 162 L116 142 Q100 150 84 142Z" fill="${lighten(shirt,45)}" ${st}/><path d="M76 176 Q80 196 78 206 M124 176 Q120 196 122 206" stroke="${shirtD}" stroke-width="2" fill="none" opacity=".45"/><path d="M60 198 Q100 210 140 198 L142 206 Q100 218 58 206Z" fill="${shirtD}" opacity=".6"/>`;
+  if(o.vest) torso+=`<path d="M68 152 L88 146 L92 210 L62 205Z M132 152 L112 146 L108 210 L138 205Z" fill="#ff8a00" ${st}/><rect x="64" y="176" width="26" height="6" fill="#f4f4f4" transform="rotate(-3 78 178)"/><rect x="110" y="176" width="26" height="6" fill="#f4f4f4" transform="rotate(3 122 178)"/>`;
+  if(o.coat) torso=`<path d="M60 152 Q100 132 140 152 L152 240 Q100 252 48 240Z" fill="url(#${id}b)" ${st}/><path d="M100 148 L94 240 M100 148 L106 240" stroke="${O}" stroke-width="2.5"/><path d="M82 142 L100 170 L118 142 L108 138 L100 154 L92 138Z" fill="#f4efe2" ${st}/><circle cx="95" cy="190" r="3.4" fill="${O}"/><circle cx="95" cy="212" r="3.4" fill="${O}"/><path d="M62 196 L84 200 M138 196 L116 200" stroke="${shirtD}" stroke-width="3"/><path d="M72 210 Q70 226 66 238 M128 210 Q130 226 134 238" stroke="${shirtD}" stroke-width="2" fill="none" opacity=".5"/>`;
+  if(o.armor) torso+=`<path d="M68 156 Q100 144 132 156 L134 198 Q100 210 66 198Z" fill="url(#${id}m)" ${st}/><path d="M100 150 L100 206" stroke="${O}" stroke-width="2"/><path d="M80 166 Q100 158 120 166" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/><circle cx="80" cy="186" r="2.5" fill="${O}"/><circle cx="120" cy="186" r="2.5" fill="${O}"/>`;
+  // الذراعان (حدّ حبري ثم لون)
+  const arm=d=>`<path d="${d}" stroke="${O}" stroke-width="22" stroke-linecap="round" fill="none"/><path d="${d}" stroke="url(#${id}b)" stroke-width="16" stroke-linecap="round" fill="none"/>`;
+  const hand=(x,y)=>`<circle cx="${x}" cy="${y}" r="10.5" fill="url(#${id}s)" ${st}/><ellipse cx="${x-6}" cy="${y-5}" rx="4" ry="5" fill="url(#${id}s)" ${st}/>`;
+  let arms='';
+  if(pose==='wave') arms=arm('M70 158 Q52 184 58 204')+hand(58,208)+arm('M130 158 Q154 140 158 112')+hand(158,104);
+  else if(pose==='hold') arms=arm('M70 158 Q60 186 82 196')+hand(86,197)+arm('M130 158 Q140 186 118 196')+hand(114,197);
+  else if(pose==='pull') arms=arm('M70 160 Q46 170 28 172')+hand(24,172)+arm('M130 160 Q80 176 38 176')+hand(36,179);
+  else if(pose==='mag') arms=arm('M70 158 Q52 184 60 204')+hand(60,208)+arm('M130 160 Q152 166 150 142')+hand(150,136);
+  // الرقبة والرأس
+  const neck=`<path d="M88 128 L112 128 L112 150 Q100 156 88 150Z" fill="${skinD}" ${st}/>`;
+  const ears=`<ellipse cx="54" cy="96" rx="9" ry="12" fill="url(#${id}s)" ${st}/><path d="M53 90 q4 6 0 12" stroke="${skinD}" stroke-width="2.5" fill="none"/><ellipse cx="146" cy="96" rx="9" ry="12" fill="url(#${id}s)" ${st}/><path d="M147 90 q-4 6 0 12" stroke="${skinD}" stroke-width="2.5" fill="none"/>`;
+  const headP=`<path d="M54 86 Q54 40 100 40 Q146 40 146 86 Q146 128 120 138 Q100 145 80 138 Q54 128 54 86Z" fill="url(#${id}s)" ${st}/>`;
+  const faceShade=`<g clip-path="url(#${id}c)"><path d="M50 70 Q100 50 150 70 L150 80 Q100 62 50 80Z" fill="${skinD}" opacity=".35"/><ellipse cx="72" cy="112" rx="11" ry="7" fill="#ff7f7f" opacity=".32"/><ellipse cx="128" cy="112" rx="11" ry="7" fill="#ff7f7f" opacity=".32"/><path d="M122 132 Q140 120 146 96" stroke="${skinD}" stroke-width="8" fill="none" opacity=".25"/></g>`;
+  const eye=cx=>`<path d="M${cx-12} 96 Q${cx} 82 ${cx+12} 96 Q${cx} 107 ${cx-12} 96Z" fill="#fff" stroke="${O}" stroke-width="2"/>
+   <circle cx="${cx+1}" cy="96" r="7" fill="url(#${id}i)"/><circle cx="${cx+1}" cy="96" r="3.4" fill="#120804"/>
+   <circle cx="${cx+3.5}" cy="93" r="2.4" fill="#fff"/><circle cx="${cx-1.5}" cy="99" r="1.1" fill="#fff" opacity=".8"/>
+   <path d="M${cx-13} 95 Q${cx} 80 ${cx+13} 94" stroke="${O}" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M${cx+11} 92 l4 -3" stroke="${O}" stroke-width="2.5" stroke-linecap="round"/>`;
+  const brow=cx=>`<path d="M${cx-12} 80 Q${cx} 71 ${cx+12} 77 Q${cx} 75 ${cx-12} 83Z" fill="${hair}" stroke="${hair}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  const face=`${eye(80)}${eye(120)}${brow(80)}${brow(120)}
+   <path d="M98 100 Q105 108 99 113" stroke="${skinD}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="101" cy="105" r="1.6" fill="#fff" opacity=".6"/>
+   <path d="M83 117 Q100 136 117 117 Q100 123 83 117Z" fill="#7a2626" ${st}/><path d="M88 119 Q100 123 112 119 L110 123 Q100 126 90 123Z" fill="#fff"/><ellipse cx="100" cy="129" rx="7" ry="3.5" fill="#ff8a8a"/>`;
+  const hairP=`<path d="M52 92 Q47 52 74 40 Q92 30 114 34 Q142 40 149 72 Q151 84 148 94 Q141 74 130 66 L127 78 L117 63 L106 74 L99 60 L88 72 L80 61 Q64 68 57 84Z" fill="url(#${id}h)" ${st}/><path d="M78 46 Q96 38 116 42 M88 52 Q104 46 122 50" stroke="${lighten(hair,55)}" stroke-width="2.5" fill="none" opacity=".6" stroke-linecap="round"/>`;
+  let hatSvg='';
+  if(hat==='ghutra') hatSvg=`<path d="M44 96 Q40 32 100 28 Q160 32 156 96 L163 170 Q150 152 142 118 Q140 70 100 66 Q60 70 58 118 Q50 152 37 170Z" fill="#fdfdfd" ${st}/><path d="M60 62 Q100 46 140 62 M52 110 Q50 140 44 160 M148 110 Q150 140 156 160" stroke="#cfd6de" stroke-width="2.5" fill="none"/><ellipse cx="100" cy="52" rx="51" ry="12" fill="none" stroke="#1b1b1b" stroke-width="8"/><ellipse cx="100" cy="45" rx="47" ry="10" fill="none" stroke="#333" stroke-width="6"/><path d="M68 44 Q84 38 100 38" stroke="#777" stroke-width="2" fill="none"/>`;
+  else if(hat==='helmet') hatSvg=`<path d="M50 96 Q46 34 100 32 Q154 34 150 96 L150 74 Q100 60 50 74Z" fill="url(#${id}m)" ${st}/><path d="M50 70 Q100 56 150 70 L150 82 Q100 68 50 82Z" fill="url(#${id}g)" ${st}/><path d="M100 32 Q104 4 134 -2 Q120 14 126 26 Q112 22 108 36Z" fill="#e0262b" ${st}/><path d="M104 30 Q110 12 126 6" stroke="#ff9a9d" stroke-width="2.5" fill="none"/><ellipse cx="78" cy="48" rx="15" ry="6" fill="#fff" opacity=".6" transform="rotate(-20 78 48)"/>`;
+  else if(hat==='detective'){ const c=o.hatCol||'#8a6239'; hatSvg=`<path d="M46 82 Q44 32 100 28 Q156 32 154 82 Q100 68 46 82Z" fill="${c}" ${st}/><path d="M60 44 L140 44 M52 60 L148 60 M80 30 L76 78 M100 28 L100 72 M120 30 L124 78" stroke="${shade(c)}" stroke-width="2" opacity=".7"/><path d="M38 84 Q34 96 54 95 L62 81Z M162 84 Q166 96 146 95 L138 81Z" fill="${c}" ${st}/><path d="M100 28 Q105 18 97 14" stroke="${O}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M58 40 Q80 32 98 32" stroke="#fff" stroke-width="3" fill="none" opacity=".35"/>`; }
+  else if(hat==='hard') hatSvg=`<path d="M50 80 Q50 28 100 26 Q150 28 150 80Z" fill="url(#${id}g)" ${st}/><rect x="40" y="76" width="120" height="11" rx="5.5" fill="#e3a200" ${st}/><path d="M100 26 L100 78" stroke="#ffe27a" stroke-width="9"/><ellipse cx="78" cy="46" rx="13" ry="5" fill="#fff" opacity=".55" transform="rotate(-25 78 46)"/>`;
+  else if(hat==='cap'){ const c=o.hatCol||'#e0262b'; hatSvg=`<path d="M50 82 Q50 32 100 30 Q150 32 150 82Z" fill="${c}" ${st}/><path d="M148 76 Q180 76 188 92 Q162 92 146 86Z" fill="${shade(c)}" ${st}/><circle cx="100" cy="32" r="5" fill="${shade(c)}" ${st}/><path d="M66 46 Q84 36 100 36" stroke="#fff" stroke-width="3" fill="none" opacity=".4"/>`; }
+  const glasses=o.glasses?`<circle cx="80" cy="95" r="15" fill="#bfe6ff" fill-opacity=".18" stroke="${O}" stroke-width="3.5"/><circle cx="120" cy="95" r="15" fill="#bfe6ff" fill-opacity=".18" stroke="${O}" stroke-width="3.5"/><path d="M95 94 Q100 90 105 94" stroke="${O}" stroke-width="3.5" fill="none"/><path d="M72 88 l6 -3" stroke="#fff" stroke-width="2.5" opacity=".7"/>`:'';
+  let front='';
+  if(acc==='basket') front=`<path d="M46 186 L154 186 L141 242 Q100 254 59 242Z" fill="#d4954a" ${st}/>${[0,1,2,3].map(i=>`<path d="M${53+i*2} ${199+i*11} L${147-i*2} ${199+i*11}" stroke="#8a5a20" stroke-width="2.5" opacity=".75"/>`).join('')}${[0,1,2,3,4,5,6].map(i=>`<path d="M${62+i*13} 190 L${66+i*11} 244" stroke="#8a5a20" stroke-width="2" opacity=".6"/>`).join('')}<path d="M46 186 L154 186" stroke="${O}" stroke-width="9" stroke-linecap="round"/><path d="M47 186 L153 186" stroke="#a86f2c" stroke-width="5" stroke-linecap="round"/><path d="M56 190 Q100 148 144 190" stroke="${O}" stroke-width="9" fill="none"/><path d="M56 190 Q100 148 144 190" stroke="#b27838" stroke-width="5" fill="none"/>`;
+  else if(acc==='mag') front=`<g transform="translate(150 118) rotate(-25)"><rect x="-5" y="18" width="10" height="40" rx="4" fill="#6b4420" ${st}/><circle cx="0" cy="0" r="23" fill="#cfefff" fill-opacity=".55" stroke="${O}" stroke-width="9"/><circle cx="0" cy="0" r="23" fill="none" stroke="url(#${id}g)" stroke-width="5"/><path d="M-11 -10 Q-4 -17 7 -15" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+  else if(acc==='book'){ const bc=o.bookCol||'#d6453d'; front=`<path d="M70 174 L100 184 L130 174 L130 214 L100 224 L70 214Z" fill="#fff" ${st}/><path d="M70 174 L100 184 L100 224 L70 214Z" fill="${bc}" ${st}/><path d="M130 174 L100 184 L100 224 L130 214Z" fill="${shade(bc)}" ${st}/><path d="M78 188 L94 193 M78 197 L94 202" stroke="#fff" stroke-width="2.5" opacity=".7"/><path d="M106 190 l14 -4" stroke="#ffd34d" stroke-width="3"/>`; }
+  else if(acc==='blueprint') front=`<rect x="64" y="174" width="72" height="46" rx="4" fill="#2b6cd4" ${st}/><path d="M71 183 H129 M71 191 H112 M75 200 L95 212 L117 198" stroke="#cfe3ff" stroke-width="2" fill="none"/><circle cx="64" cy="197" r="8.5" fill="#9fc3ff" ${st}/><circle cx="136" cy="197" r="8.5" fill="#9fc3ff" ${st}/>`;
+  else if(acc==='shield') front=`<g transform="translate(-6 0)"><path d="M42 158 L86 150 L86 196 Q84 224 64 234 Q44 224 42 196Z" fill="url(#${id}g)" ${st}/><path d="M50 164 L78 158 L78 196 Q76 214 64 222 Q52 214 50 196Z" fill="${o.shieldCol||'#1d47a1'}" stroke="${O}" stroke-width="1.5"/><text x="64" y="201" font-size="26" text-anchor="middle" fill="#ffe680" stroke="${O}" stroke-width="1" font-family="Tajawal,sans-serif" font-weight="900">ض</text><path d="M48 162 L60 160" stroke="#fff" stroke-width="3" opacity=".7"/></g>`;
+  else if(acc==='note') front=`<rect x="74" y="176" width="44" height="52" rx="4" fill="#fff8d6" ${st}/><path d="M81 189 H111 M81 198 H111 M81 207 H103" stroke="#7a6a3a" stroke-width="2"/><rect x="113" y="170" width="7" height="42" rx="2" fill="#e04d3c" stroke="${O}" stroke-width="2" transform="rotate(20 116 190)"/>`;
+  const covers=hat==='ghutra'||hat==='helmet';
+  return `<svg viewBox="${o.vb||'0 -10 200 280'}" xmlns="http://www.w3.org/2000/svg" class="${o.cls||''}">${defs}<g filter="url(#${id}k)" fill-opacity=".9">${shadow}${legs}${torso}${arms}${neck}${ears}${headP}${faceShade}${covers?'':hairP}${face}${glasses}${hatSvg}${front}</g></svg>`;
+}
+function owl(o={}){
+  const id='o'+(++_gid); const c=o.col||'#8a5a2b';
+  return `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><defs>
+  <radialGradient id="${id}a" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="${lighten(c,30)}"/><stop offset="1" stop-color="${shade(c)}"/></radialGradient>
+  <radialGradient id="${id}b" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fff6e0"/><stop offset="1" stop-color="#e8cf9a"/></radialGradient>
+  ${chalkF(id+'k',_gid)}</defs><g filter="url(#${id}k)"><path d="M50 212 Q100 204 150 212" stroke="${CHALK}" stroke-width="3" fill="none" opacity=".5"/>
+  <ellipse cx="100" cy="130" rx="66" ry="76" fill="url(#${id}a)" stroke="${CHALK}" stroke-width="3.5"/>
+  <ellipse cx="100" cy="150" rx="42" ry="50" fill="url(#${id}b)" stroke="${CHALK}" stroke-width="2"/>
+  ${[0,1,2].map(r=>[0,1,2].map(i=>`<path d="M${78+i*20} ${138+r*16} q6 6 12 0" stroke="#c9a35a" stroke-width="2.5" fill="none"/>`).join('')).join('')}
+  <path d="M40 60 L58 92 L70 70Z M160 60 L142 92 L130 70Z" fill="${shade(c)}" stroke="${CHALK}" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="74" cy="100" r="26" fill="#fff" stroke="${CHALK}" stroke-width="2.5"/><circle cx="126" cy="100" r="26" fill="#fff" stroke="${CHALK}" stroke-width="2.5"/>
+  <circle cx="76" cy="102" r="13" fill="#f2a900"/><circle cx="124" cy="102" r="13" fill="#f2a900"/>
+  <circle cx="76" cy="102" r="7" fill="#111"/><circle cx="124" cy="102" r="7" fill="#111"/><circle cx="79" cy="98" r="3" fill="#fff"/><circle cx="127" cy="98" r="3" fill="#fff"/>
+  ${o.glasses!==false?`<circle cx="74" cy="100" r="28" fill="none" stroke="#3b2416" stroke-width="4"/><circle cx="126" cy="100" r="28" fill="none" stroke="#3b2416" stroke-width="4"/><path d="M100 100 h2" stroke="#3b2416" stroke-width="4"/>`:''}
+  <path d="M92 118 L100 134 L108 118Z" fill="#f29a00" stroke="${CHALK}" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="44" cy="150" rx="16" ry="40" fill="${shade(c)}" stroke="${CHALK}" stroke-width="3" transform="rotate(12 44 150)"/><ellipse cx="156" cy="150" rx="16" ry="40" fill="${shade(c)}" stroke="${CHALK}" stroke-width="3" transform="rotate(-12 156 150)"/>
+  <path d="M80 202 l-6 8 M88 204 l0 8 M112 204 l0 8 M120 202 l6 8" stroke="#f29a00" stroke-width="5" stroke-linecap="round"/>
+  ${o.cap?`<path d="M60 52 L100 34 L140 52 L100 70Z" fill="#1d2a44" stroke="${CHALK}" stroke-width="2.5" stroke-linejoin="round"/><rect x="82" y="56" width="36" height="14" fill="#1d2a44"/><path d="M140 52 L146 80" stroke="#f5b820" stroke-width="3"/><circle cx="146" cy="82" r="4" fill="#f5b820"/>`:''}
+  </g></svg>`;
+}
+function dhow(cls=''){
+  const id='d'+(++_gid);
+  return `<svg viewBox="0 0 300 240" class="${cls}" xmlns="http://www.w3.org/2000/svg"><defs>
+  <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e6d3aa"/></linearGradient>
+  <linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0a46a"/><stop offset="1" stop-color="#a8642b"/></linearGradient>${chalkF(id+'k',_gid)}</defs><g filter="url(#${id}k)">
+  <path d="M150 20 L150 178" stroke="${CHALK}" stroke-width="5"/>
+  <path d="M154 26 Q258 92 246 168 L154 168Z" fill="url(#${id}s)" stroke="${CHALK}" stroke-width="3"/>
+  <path d="M146 40 Q70 110 86 168 L146 168Z" fill="url(#${id}s)" stroke="${CHALK}" stroke-width="3"/>
+  <path d="M120 10 L270 70" stroke="${CHALK}" stroke-width="3.5"/>
+  <path d="M30 172 L282 172 L248 214 Q150 228 60 214Z" fill="url(#${id}h)" stroke="${CHALK}" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M40 182 L272 182" stroke="#d99a55" stroke-width="4"/><path d="M58 200 L254 200" stroke="#3b2208" stroke-width="2" opacity=".5"/>
+  <path d="M150 20 L170 14 L150 8Z" fill="#ff8fa0"/>
+  </g></svg>`;
+}
+function lighten(hex,p){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;r=Math.min(255,r+(255-r)*p/100|0);g=Math.min(255,g+(255-g)*p/100|0);b=Math.min(255,b+(255-b)*p/100|0);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+function shade(hex,p=28){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;r=r*(100-p)/100|0;g=g*(100-p)/100|0;b=b*(100-p)/100|0;return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+
+/* الشخصيات الجاهزة */
+const CHAR = {
+  knight: ()=>kid({hat:'helmet',armor:1,shirt:'#1f6feb',shirtD:'#123e8f',acc:'shield',pose:'wave'}),
+  hunter: ()=>kid({hat:'ghutra',thobe:1,shirt:'#f7f7f7',shirtD:'#cfd6de',acc:'basket',pose:'hold'}),
+  detN:   ()=>kid({hat:'detective',coat:1,shirt:'#b88a52',shirtD:'#7d5a2e',acc:'mag',pose:'mag',hatCol:'#8a6239'}),
+  detI:   ()=>kid({hat:'cap',hatCol:'#0e9f6e',glasses:1,shirt:'#14b8a6',shirtD:'#0b7a6e',acc:'note',pose:'hold',skin:'#d9a273',skinD:'#b07a4c'}),
+  eng:    ()=>kid({hat:'hard',vest:1,shirt:'#3a7bd5',shirtD:'#21528f',acc:'blueprint',pose:'hold'}),
+  reader: ()=>kid({hat:'ghutra',thobe:1,shirt:'#f7f7f7',shirtD:'#cfd6de',acc:'book',pose:'hold',bookCol:'#7c3aed'}),
+  blue:   ()=>kid({hat:'helmet',armor:1,shirt:'#1f6feb',shirtD:'#123e8f',pose:'pull'}),
+  red:    ()=>kid({hat:'helmet',armor:1,shirt:'#e0262b',shirtD:'#9b1418',pose:'pull',skin:'#d9a273',skinD:'#b07a4c'}),
+  owl:    ()=>owl({cap:1}),
+  owl2:   ()=>owl({col:'#5b6b7a',glasses:false})
+};
+
+{
+/* =====================================================================
+   فرسان التحدي — المحرّك
+   ===================================================================== */
+/* ضع هنا رابط قاعدة بيانات Firebase (Realtime Database) بعد إنشائها، مثل:
+   https://fursan-xxxx-default-rtdb.firebaseio.com   — أو أدخله من الإعدادات */
+const DEFAULT_DB_URL = 'https://fursan-273be-default-rtdb.europe-west1.firebasedatabase.app';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('fursan_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('fursan_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const sidOf = name => 's' + Array.from(name).reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
+
+/* ---------- الإعدادات ---------- */
+const SET = Object.assign({ sfx: true, vol: .7, music: false, bright: 1, fbUrl: '', extra: [] }, store.get('set', {}));
+const saveSet = () => { store.set('set', SET); applySet(); };
+function applySet() { $('app').style.filter = SET.bright == 1 ? '' : `brightness(${SET.bright})`; music(SET.music); }
+
+/* ---------- الصوت ---------- */
+let AC = null, master = null, musicTimer = null;
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.connect(AC.destination); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+function tone(f, d, type = 'sine', v = .3, when = 0) {
+  const a = ac(); if (!a) return; const t = a.currentTime + when;
+  const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + d + .02);
+}
+const SFX = {
+  click: () => tone(660, .06, 'triangle', .15),
+  ok: () => { tone(523, .12, 'triangle'); tone(659, .12, 'triangle', .3, .1); tone(784, .2, 'triangle', .3, .2); },
+  no: () => { tone(220, .22, 'sawtooth', .18); tone(180, .3, 'sawtooth', .15, .12); },
+  star: () => [880, 1100, 1320, 1760].forEach((f, i) => tone(f, .1, 'sine', .22, i * .06)),
+  bomb: () => { tone(120, .4, 'square', .25); tone(80, .5, 'sawtooth', .2, .05); },
+  win: () => [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, .18, 'triangle', .28, i * .13)),
+  lose: () => [392, 349, 311, 262].forEach((f, i) => tone(f, .25, 'triangle', .25, i * .18)),
+  pull: () => tone(300, .15, 'square', .12)
+};
+function sfx(n) { if (!SET.sfx) return; if (master) master.gain.value = SET.vol; try { SFX[n] && SFX[n](); } catch (e) {} }
+function music(on) {
+  clearInterval(musicTimer); musicTimer = null; if (!on) return;
+  const mel = [392, 440, 523, 587, 523, 440, 392, 330, 392, 440, 523, 659, 587, 523, 440, 392]; let i = 0;
+  musicTimer = setInterval(() => { if (!AC || document.hidden) return; master.gain.value = SET.vol; tone(mel[i % mel.length], .32, 'sine', .05); if (i % 4 === 0) tone(mel[i % mel.length] / 2, .6, 'triangle', .04); i++; }, 340);
+}
+
+/* ---------- الطلاب والتقدّم ---------- */
+let SZN = null;
+const allNames = () => SZN || GROUPS.flatMap(g => g[1]).concat(SET.extra || []);
+let ME = null; // {name, sid}
+const LOCAL = store.get('prog', {});
+const REMOTE = {};
+function blank(name) { return { name, hunter: { best: 0, games: 0 }, tug: { wins: 0, games: 0 }, detN: { u: 1, xp: [0, 0, 0, 0, 0] }, detI: { u: 1, xp: [0, 0, 0, 0, 0] }, eng: { best: 0, games: 0 }, lib: { pts: {} }, last: 0 }; }
+function rec(sid, name) { if (!LOCAL[sid]) LOCAL[sid] = blank(name || ''); const r = LOCAL[sid]; const b = blank(r.name); for (const k in b) if (r[k] == null) r[k] = b[k]; return r; }
+function libBook(r, b) { let s = 0; for (const k in r.lib.pts) if (k.startsWith(b + '-')) s += r.lib.pts[k]; return s; }
+function xpOf(r) { if (!r) return 0; const sum = a => (a || []).reduce((x, y) => x + y, 0); let lib = 0; for (const k in (r.lib && r.lib.pts) || {}) lib += r.lib.pts[k]; return (r.hunter?.best || 0) + (r.tug?.wins || 0) * 3 + sum(r.detN?.xp) + sum(r.detI?.xp) + (r.eng?.best || 0) + lib; }
+function saveMe(fn) { const r = rec(ME.sid, ME.name); fn(r); r.last = Date.now(); store.set('prog', LOCAL); FB.put('progress/' + ME.sid, r); }
+
+/* ---------- Firebase (Realtime Database عبر REST) ---------- */
+const FB = {
+  on: false, skew: 0, srcs: {},
+  url() { return (SET.fbUrl || DEFAULT_DB_URL || '').trim().replace(/\/+$/, ''); },
+  async req(m, p, body) {
+    if (!this.on && m !== 'TEST') return null;
+    try { const r = await fetch(this.url() + '/' + p + '.json' + (m === 'TEST' ? '?shallow=true' : ''), { method: m === 'TEST' ? 'GET' : m, body: body === undefined ? undefined : JSON.stringify(body), keepalive: m === 'PATCH' }); if (!r.ok) throw new Error(r.status); return await r.json(); }
+    catch (e) { if (m === 'TEST') throw e; return null; }
+  },
+  get(p) { return this.req('GET', p); }, put(p, b) { return this.req('PUT', p, b); }, patch(p, b) { return this.req('PATCH', p, b); }, post(p, b) { return this.req('POST', p, b); }, del(p) { return this.req('DELETE', p); },
+  now() { return Date.now() + this.skew; },
+  listen(key, p, cb) {
+    this.stop(key); if (!this.on) return;
+    let data = null;
+    try {
+      const es = new EventSource(this.url() + '/' + p + '.json');
+      const apply = (ev, merge) => { try { const m = JSON.parse(ev.data); if (!m) return; data = setAt(data, m.path, m.data, merge); cb(data); } catch (e) {} };
+      es.addEventListener('put', e => apply(e, false)); es.addEventListener('patch', e => apply(e, true));
+      this.srcs[key] = es;
+    } catch (e) {}
+  },
+  stop(key) { if (this.srcs[key]) { this.srcs[key].close(); delete this.srcs[key]; } },
+  async connect() {
+    const u = this.url(); this.on = false; setNet();
+    if (!u || !/^https?:\/\//.test(u)) return false;
+    try { await this.req('TEST', 'players'); this.on = true; } catch (e) { this.on = false; }
+    setNet(); if (this.on) startOnline(); return this.on;
+  }
+};
+function setAt(obj, path, val, merge) {
+  const parts = path.split('/').filter(Boolean);
+  if (merge) { for (const k in val) obj = setAt(obj, path.replace(/\/+$/, '') + '/' + k, val[k], false); return obj; }
+  if (!parts.length) return val;
+  obj = obj && typeof obj === 'object' ? obj : {}; let o = obj;
+  for (let i = 0; i < parts.length - 1; i++) { if (!o[parts[i]] || typeof o[parts[i]] !== 'object') o[parts[i]] = {}; o = o[parts[i]]; }
+  const last = parts[parts.length - 1];
+  if (val === null) delete o[last]; else o[last] = val;
+  return obj;
+}
+function setNet() { $('netDot').className = 'dot' + (FB.on ? ' on' : ''); $('netDot').title = FB.on ? 'متصل — الدعوات وتقدّم الزملاء مباشرة' : 'غير متصل — اللعب على هذا الجهاز'; $('bell').classList.toggle('hidden', !FB.on); }
+let PLAYERS = {}, INVITES = {}, hbTimer = null, WHERE = 'القائمة';
+function online(sid) { const p = PLAYERS[sid]; return !!(p && p.on && FB.now() - (p.ts || 0) < 45000); }
+async function beat() {
+  if (window.SZ) { SZ.where('فرسان التحدي' + (WHERE !== 'القائمة' ? ' – ' + WHERE : '')); return; }
+  if (!FB.on || !ME) return;
+  const t0 = Date.now(); const r = await FB.patch('players/' + ME.sid, { name: ME.name, on: true, where: WHERE, ts: { '.sv': 'timestamp' } });
+  if (r && typeof r.ts === 'number') FB.skew = r.ts - (t0 + Date.now()) / 2;
+  if (Object.keys(INVITES || {}).length) refreshBell(true);
+}
+function startOnline() {
+  if (!FB.on || !ME) return;
+  clearInterval(hbTimer); beat(); hbTimer = setInterval(beat, 15000);
+  FB.listen('players', 'players', d => { PLAYERS = d || {}; if (!$('s-prog').classList.contains('hidden')) renderProg(); refreshBell(); });
+  FB.listen('progress', 'progress', d => { Object.assign(REMOTE, d || {}); if (!$('s-prog').classList.contains('hidden')) renderProg(); });
+  if (!window.SZ) FB.listen('inv', 'invites/' + ME.sid, d => { INVITES = d || {}; refreshBell(true); });
+  FB.put('progress/' + ME.sid, rec(ME.sid, ME.name));
+}
+function stopOnline() { if (window.SZ) return; clearInterval(hbTimer); ['players', 'progress', 'inv'].forEach(k => FB.stop(k)); if (FB.on && ME) FB.patch('players/' + ME.sid, { on: false }); }
+window.addEventListener('pagehide', () => { if (!window.SZ && FB.on && ME) { try { fetch(FB.url() + '/players/' + ME.sid + '.json', { method: 'PATCH', body: JSON.stringify({ on: false }), keepalive: true }); } catch (e) {} if (TUG && TUG.mode === 'online') leaveRoom(); if (WAIT) cancelWait(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); });
+
+/* ---------- التنقّل ---------- */
+const NAV = []; let CUR = 's-start', ONEXIT = null;
+const S = { branch: null, lesson: null };
+function show(id, push = true) {
+  if (push && CUR !== id) NAV.push(CUR);
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('hidden', s.id !== id));
+  CUR = id; $('stage').scrollTop = 0; const el = $(id); el.scrollTop = 0;
+  const inGame = ['s-hunter', 's-tug', 's-det', 's-eng', 's-lib'].includes(id);
+  $('gameExit').classList.toggle('hidden', !inGame);
+  $('homeBtn').classList.toggle('hidden', inGame || id === 's-start');
+}
+function back() { const p = NAV.pop() || 's-start'; show(p, false); if (p === 's-prog') renderProg(); }
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { sfx('click'); back(); });
+function home() { NAV.length = 0; show('s-start', false); }
+$('homeBtn').onclick = () => { sfx('click'); stopAllGames(); home(); };
+$('gameExit').onclick = () => { sfx('click'); if (ONEXIT) ONEXIT(); };
+function stopAllGames() { HUNT.stop(); clearInterval(TUGT); clearInterval(DETT); ONEXIT = null; }
+function menuGames() { stopAllGames(); NAV.length = 0; NAV.push('s-start', 's-branch', 's-lesson'); show('s-games', false); WHERE = 'القائمة'; }
+
+/* ---------- النوافذ ---------- */
+function modal(html, onclose) { $('mbox').innerHTML = html; $('modal').classList.remove('hidden'); $('modal').onclick = e => { if (e.target.id === 'modal' && onclose !== false) closeModal(); }; return $('mbox'); }
+function closeModal() { $('modal').classList.add('hidden'); }
+function toast(txt, col, host) { const t = document.createElement('div'); t.className = 'toast'; t.style.color = col; t.textContent = txt; (host || $(CUR)).appendChild(t); setTimeout(() => t.remove(), 950); }
+function review(list) {
+  return `<div class="rev">${list.map((r, i) => `<div class="rv ${r.ok ? '' : 'x'}"><b>${AR(i + 1)}. ${esc(r.q)}</b>${r.ok ? `<span class="a">✔ ${esc(r.a)}</span>` : `<span class="u">إجابتك: ${esc(r.u || '—')}</span><br><span class="a">الصحيح: ${esc(r.a)}</span>`}</div>`).join('') || '<p>لا توجد إجابات بعد.</p>'}</div>`;
+}
+function resultModal({ title, big, line, who, list, replay, extra = '' }) {
+  const box = modal(`<div class="who">${who || CHAR.knight()}</div><h2>${title}</h2><div class="big">${big}</div><p style="font-weight:700">${line}</p>${extra}
+  <div class="acts"><button class="btn blue" id="mRev">راجع إجاباتك</button><button class="btn green" id="mAgain">أعد اللعبة</button><button class="btn" id="mGames">اختر لعبة أخرى</button><button class="btn ghost" id="mHome">العودة للقائمة الرئيسية</button></div><div id="mRevBox"></div>`, false);
+  box.querySelector('#mRev').onclick = () => { $('mRevBox').innerHTML = review(list); $('mRevBox').scrollIntoView({ behavior: 'smooth' }); };
+  box.querySelector('#mAgain').onclick = () => { closeModal(); replay(); };
+  box.querySelector('#mGames').onclick = () => { closeModal(); menuGames(); };
+  box.querySelector('#mHome').onclick = () => { closeModal(); stopAllGames(); home(); };
+}
+
+/* ---------- شاشة البداية ---------- */
+function fillNames() {
+  const sel = $('nameSel'); const cur = sel.value || store.get('me', '');
+  sel.innerHTML = '<option value="">— اختر اسمك —</option>' + allNames().map(n => `<option>${esc(n)}</option>`).join('');
+  if (cur && allNames().includes(cur)) sel.value = cur;
+}
+function login() {
+  const n = $('nameSel').value; if (!n) { $('nameSel').focus(); $('nameSel').style.borderColor = '#FFB3C7'; toast('اختر اسمك أولًا', '#FFB3C7', $('s-start')); return false; }
+  $('nameSel').style.borderColor = '';
+  if (!ME || ME.name !== n) { if (ME) stopOnline(); ME = { name: n, sid: sidOf(n) }; rec(ME.sid, n); store.set('me', n); $('who').textContent = n; if (FB.on) startOnline(); }
+  return true;
+}
+$('goBtn').onclick = () => { ac(); sfx('click'); if (login()) { renderBranches(); show('s-branch'); } };
+$('progBtn').onclick = () => { ac(); sfx('click'); if (login()) { renderProg(); show('s-prog'); } };
+$('setBtn').onclick = $('setBtn2').onclick = () => { ac(); sfx('click'); openSettings(); };
+$('quitBtn').onclick = () => {
+  sfx('click');
+  const b = modal(`<div class="who">${CHAR.knight()}</div><h2>إلى اللقاء يا فارس!</h2><p style="font-weight:700">حُفظ تقدّمك. يمكنك إغلاق الصفحة الآن.</p><div class="acts"><button class="btn red" id="qOut">تسجيل الخروج</button><button class="btn ghost" id="qStay">البقاء في اللعبة</button></div>`);
+  b.querySelector('#qStay').onclick = closeModal;
+  b.querySelector('#qOut').onclick = () => { stopOnline(); ME = null; $('who').textContent = ''; $('nameSel').value = ''; store.set('me', ''); closeModal(); try { window.close(); } catch (e) {} };
+};
+
+/* ---------- الإعدادات ---------- */
+function openSettings() {
+  const b = modal(`<h2>الإعدادات</h2>
+  <div class="set-row"><span>المؤثرات الصوتية</span><button class="switch ${SET.sfx ? 'on' : ''}" id="tSfx" aria-label="المؤثرات"></button></div>
+  <div class="set-row"><span>مستوى الصوت</span><input type="range" min="0" max="1" step=".05" value="${SET.vol}" id="tVol"></div>
+  <div class="set-row"><span>الموسيقى</span><button class="switch ${SET.music ? 'on' : ''}" id="tMus" aria-label="الموسيقى"></button></div>
+  <div class="set-row"><span>الإضاءة</span><input type="range" min=".6" max="1.3" step=".05" value="${SET.bright}" id="tBri"></div>
+  <details style="text-align:start;margin-top:12px"><summary style="font-weight:800;cursor:pointer">إعدادات المعلم</summary>
+    <p style="font-weight:700;margin:10px 0 4px">إضافة اسم طالب</p><div style="display:flex;gap:8px"><input class="txt" id="tName" style="direction:rtl" placeholder="اسم الطالب"><button class="btn green" id="tAdd" style="min-height:46px;padding:0 14px">إضافة</button></div>
+    <p style="font-weight:700;margin:12px 0 4px">رابط قاعدة بيانات Firebase (للدعوات وتقدّم الزملاء)</p><input class="txt" id="tUrl" placeholder="https://....firebaseio.com" value="${esc(SET.fbUrl || DEFAULT_DB_URL)}">
+    <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="btn blue" id="tConn" style="min-height:44px;padding:0 14px">اتصال</button><span id="tStat" style="font-weight:700">${FB.on ? '✔ متصل' : 'غير متصل'}</span></div>
+  </details>
+  <div class="acts"><button class="btn" id="tDone">تم</button></div>`);
+  const sw = (id, k) => b.querySelector(id).onclick = e => { SET[k] = !SET[k]; e.target.classList.toggle('on', SET[k]); saveSet(); if (k !== 'music') sfx('click'); else ac(); };
+  sw('#tSfx', 'sfx'); sw('#tMus', 'music');
+  b.querySelector('#tVol').oninput = e => { SET.vol = +e.target.value; saveSet(); };
+  b.querySelector('#tVol').onchange = () => sfx('ok');
+  b.querySelector('#tBri').oninput = e => { SET.bright = +e.target.value; saveSet(); };
+  b.querySelector('#tAdd').onclick = () => { const v = b.querySelector('#tName').value.trim(); if (v && !allNames().includes(v)) { SET.extra.push(v); saveSet(); fillNames(); b.querySelector('#tName').value = ''; toast('أُضيف الاسم', '#B8F0A8', $('mbox')); } };
+  b.querySelector('#tConn').onclick = async () => { SET.fbUrl = b.querySelector('#tUrl').value.trim(); saveSet(); b.querySelector('#tStat').textContent = '...'; const ok = await FB.connect(); b.querySelector('#tStat').textContent = ok ? '✔ متصل' : '✖ تعذّر الاتصال (تحقّق من الرابط)'; };
+  b.querySelector('#tDone').onclick = closeModal;
+}
+
+/* ---------- الفروع والدروس والألعاب ---------- */
+const GAMES = {
+  hunter: { t: 'لعبة الصياد', p: 'اصطد الإجابة الصحيحة بسلّتك، واجمع النجوم، واحذر القنابل!', art: () => CHAR.hunter(), bg: '#d6f0ff' },
+  tug: { t: 'شدّ الحبل', p: 'نافس صديقك في ١٠ أسئلة — الأسرع يشدّ الحبل!', art: () => `<div style="display:flex;height:126px">${CHAR.blue()}<div style="transform:scaleX(-1);display:flex">${CHAR.red()}</div></div>`, bg: '#e4f7d9' },
+  detN: { t: 'المحقق النحوي', p: 'اكتشف الخطأ النحوي وصوّبه في دقيقة، وافتح الملفات الخمسة لتحلّ القضية!', art: () => CHAR.detN(), bg: '#e9e2d0' },
+  detI: { t: 'المحقق الإملائي', p: 'تعقّب أخطاء الهمزات وألف «ابن» وافتح الملفات الخمسة!', art: () => CHAR.detI(), bg: '#d7f5ee' },
+  eng: { t: 'مهندس الجملة', p: 'رتّب الكلمات لتبني جملًا صحيحة، واحذر الكلمة المخادعة!', art: () => CHAR.eng(), bg: '#fff1d6' },
+  lib: { t: 'مكتبة الإعراب', p: 'حدّد علامات الإعراب وافتح الكتب الخمسة واحدًا بعد الآخر.', art: () => CHAR.owl(), bg: '#efe4ff' }
+};
+const BRANCH_GAMES = { n: ['hunter', 'tug', 'detN', 'eng', 'lib'], i: ['hunter', 'tug', 'detI', 'eng'], q: ['hunter', 'tug'] };
+function renderBranches() {
+  const art = { n: CHAR.detN(), i: CHAR.detI(), q: dhow() };
+  $('branchCards').innerHTML = Object.entries(BRANCHES).map(([k, b]) => `<button class="card" data-b="${k}"><span class="tag">${AR(Object.values(LESSONS).filter(l => l.b === k).length)} ${k === 'q' ? 'قصيدة' : 'دروس'}</span><div class="art" style="background:${b.col}22">${art[k]}</div><h3 style="color:${b.col}">${b.t}</h3><p>${b.sub}</p></button>`).join('');
+  $('branchCards').querySelectorAll('[data-b]').forEach(c => c.onclick = () => { sfx('click'); S.branch = c.dataset.b; if (S.branch === 'q') { S.lesson = 'q1'; renderGames(); show('s-games'); } else { renderLessons(); show('s-lesson'); } });
+}
+function renderLessons() {
+  const ls = Object.entries(LESSONS).filter(([, l]) => l.b === S.branch);
+  $('lessonTitle').textContent = 'دروس ' + BRANCHES[S.branch].t;
+  $('lessonList').innerHTML = `<button class="lesson all" data-l="all"><span class="n">★</span><span>جميع الدروس<small>أسئلة منوّعة من كل الدروس</small></span></button>` + ls.map(([k, l], i) => `<button class="lesson" data-l="${k}"><span class="n">${AR(i + 1)}</span><span>${l.t}<small>${AR(MCQ.filter(q => q[0] === k).length)} سؤالًا</small></span></button>`).join('');
+  $('lessonList').querySelectorAll('[data-l]').forEach(c => c.onclick = () => { sfx('click'); S.lesson = c.dataset.l; renderGames(); show('s-games'); });
+}
+function lessonName() { return S.lesson === 'all' ? 'جميع دروس ' + BRANCHES[S.branch].t : LESSONS[S.lesson].t; }
+function renderGames() {
+  $('gamesSub').textContent = BRANCHES[S.branch].t + ' — ' + lessonName();
+  $('gameCards').innerHTML = BRANCH_GAMES[S.branch].map(g => { const G = GAMES[g]; const all = ['detN', 'detI', 'lib'].includes(g) && S.lesson !== 'all' && S.branch !== 'q'; return `<button class="card" data-g="${g}"><div class="art" style="background:${G.bg}">${G.art()}</div><h3>${G.t}</h3><p>${G.p}</p>${all ? '<p style="color:#FFC48A;font-size:13px">تشمل جميع دروس الفرع بمراحل متدرّجة</p>' : ''}</button>`; }).join('');
+  $('gameCards').querySelectorAll('[data-g]').forEach(c => c.onclick = () => { sfx('click'); startGame(c.dataset.g); });
+}
+const HOWTO = {
+  hunter: ['المس المسار لتنقل السلة إليه، أو استعمل الأسهم', 'اصطد الإجابة الصحيحة: نقطة واحدة', 'النجمة تزيد نقطتين، والقنبلة تنقص نقطتين', 'الإجابة الخاطئة تُفقدك حياة — لديك ٥ حيوات'],
+  tug: ['فارسان: الأزرق يمينًا والأحمر يسارًا', '١٠ أسئلة، و١٥ ثانية لكل سؤال', 'أول إجابة صحيحة تشدّ الحبل نحو صاحبها', 'لتحدّي زميل على جهاز آخر: «تقدّم الفرسان» ثم «ادعُه»'],
+  detN: ['المس الكلمة التي فيها الخطأ', 'ثم اختر تصويبها — لكل خطوة نقطة خبرة', 'دقيقة واحدة لكل جملة', '١٠ نقاط خبرة تفتح الملف التالي، وبعد الخامس تُحلّ القضية'],
+  eng: ['المس الكلمات بالترتيب الصحيح لتبني الجملة', 'بين القطع كلمة مخادعة لا مكان لها', 'نقطتان من المحاولة الأولى، ونقطة من الثانية', 'كل بناء صحيح يرفع البرج طابقًا'],
+  lib: ['اختر الاسم ثم حدّد علامة إعرابه (الضمة، الفتحة، الكسرة، الألف، الواو، الياء)', 'من الكتاب الثالث حدّد موقعه الإعرابي أيضًا', '٢٠ نقطة تفتح الكتاب التالي', 'تُحسب أفضل نتيجة لكل جملة']
+};
+HOWTO.detI = HOWTO.detN;
+function startGame(g) {
+  const G = GAMES[g];
+  const b = modal(`<div class="who" style="width:190px;height:210px">${g === 'tug' ? CHAR.blue() : G.art()}</div><h2>${G.t}</h2><p style="font-weight:700;color:var(--mut);margin:4px 0 10px">${esc(BRANCHES[S.branch].t + ' — ' + lessonName())}</p>
+   <ol class="howto">${HOWTO[g].map(x => `<li>${x}</li>`).join('')}</ol>
+   <div class="acts"><button class="btn green" id="gGo" style="font-size:24px;min-height:60px">ابدأ اللعبة ▶</button><button class="btn ghost" id="gBack">رجوع</button></div>`);
+  b.querySelector('#gBack').onclick = () => { sfx('click'); closeModal(); };
+  b.querySelector('#gGo').onclick = () => { sfx('ok'); closeModal(); launch(g); };
+}
+function launch(g) {
+  WHERE = GAMES[g].t; beat();
+  if (g === 'hunter') HUNT.start(); else if (g === 'tug') tugLocal(); else if (g === 'detN') detMap('n'); else if (g === 'detI') detMap('i'); else if (g === 'eng') engStart(); else if (g === 'lib') libShelf();
+}
+/* مجموعة الأسئلة متدرّجة: سهل ← متوسط ← صعب، بلا تكرار */
+function pool(branch, lesson) {
+  const qs = MCQ.filter(q => lesson && lesson !== 'all' ? q[0] === lesson : LESSONS[q[0]].b === branch);
+  return [1, 2, 3].flatMap(lv => shuffle(qs.filter(q => q[1] === lv)));
+}
+
+/* =====================================================================
+   لعبة الصياد
+   ===================================================================== */
+const HUNT = (() => {
+  const cv = $('hCanvas'), cx = cv.getContext('2d');
+  let W = 0, H = 0, raf = 0, last = 0, run = false;
+  let Q = [], qi = 0, score = 0, lives = 5, correct = 0, lvl = 1, items = [], wave = null, pending = null, px = 0, lane = 0, N = 4, bonusT = 0, shakeT = 0, list = [], img = null, waitT = 0;
+  const imgOf = svg => { const i = new Image(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); return i; };
+  const LW = () => W / N, LX = i => W - LW() * (i + .5); // المسار الأول من اليمين
+  function size() { const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); N = W >= 560 ? 4 : 3; lane = Math.min(lane, N - 1); }
+  const PW = () => Math.min(170, LW() * .8, H * .2);
+  function hud() { $('hScore').textContent = AR(score); $('hLvl').textContent = AR(lvl); $('hCount').textContent = AR(correct); $('hTot').textContent = AR(Q.length); $('hLives').innerHTML = [0, 1, 2, 3, 4].map(i => `<span class="${i < lives ? '' : 'off'}">❤</span>`).join(''); }
+  function setQ() { const q = Q[qi]; $('hQ').innerHTML = q ? `<small>السؤال ${AR(qi + 1)} — ${esc(LESSONS[q[0]].t)}</small>${esc(q[2])}` : ''; }
+  function wrap(t, maxW) { // ثلاثة أسطر كحدّ أقصى
+    for (let fs = 21; fs >= 11; fs--) {
+      cx.font = `800 ${fs}px Tajawal`; const words = t.split(' '); const lines = []; let cur = '';
+      for (const w of words) { const tr = cur ? cur + ' ' + w : w; if (cx.measureText(tr).width <= maxW) cur = tr; else { if (cur) lines.push(cur); cur = w; } }
+      if (cur) lines.push(cur);
+      if (lines.length <= (fs > 14 ? 2 : 3) && lines.every(l => cx.measureText(l).width <= maxW)) return { fs, lines };
+    }
+    return { fs: 12, lines: [t] };
+  }
+  const speed = () => H / Math.max(3.6, 7 - lvl * .45);
+  function spawn() {
+    const q = Q[qi]; if (!q) return;
+    const opts = shuffle(q.slice(3, 7).map((t, k) => ({ t, ok: k === 0 })));
+    const bw = LW() - 16; wave = { items: [] };
+    // إجابتان في كل صف فقط، ليبقى دائمًا مسار فارغ للهروب
+    const rowLanes = [shuffle([...Array(N).keys()]).slice(0, 2), shuffle([...Array(N).keys()]).slice(0, 2)];
+    const gap = Math.max(200, H * .4);
+    opts.forEach((o, i) => {
+      const { fs, lines } = wrap(o.t, bw - 18); const h = lines.length * (fs + 6) + 24;
+      const row = Math.floor(i / 2), ln = rowLanes[row][i % 2];
+      const it = { k: 'ans', t: o.t, ok: o.ok, fs, lines, w: bw, h, lane: ln, x: LX(ln), y: -h / 2 - row * gap, v: speed(), a: 1 };
+      wave.items.push(it); items.push(it);
+    });
+  }
+  function clearWave(after) { if (wave) wave.items.forEach(i => { if (!i.done) i.fade = true; }); wave = null; pending = after; waitT = .45; }
+  function catchIt(it) {
+    const q = Q[qi];
+    if (it.k === 'star') { score += 2; sfx('star'); toast('+٢ ⭐', '#FFE38A'); hud(); return; }
+    if (it.k === 'bomb') { score = Math.max(0, score - 2); sfx('bomb'); shakeT = .4; toast('−٢', '#FFB3C7'); hud(); return; }
+    if (it.ok) {
+      score += 1; correct += 1; sfx('ok'); toast('أحسنت!', '#B8F0A8'); list.push({ q: q[2], a: q[3], ok: true });
+      if (correct % 5 === 0) { lvl++; toast('المستوى ' + AR(lvl), '#9FD3FF'); }
+      qi++; setQ();
+      if (qi >= Q.length) { clearWave(null); setTimeout(() => end(true), 700); } else clearWave('next');
+    } else {
+      lives -= 1; sfx('no'); shakeT = .35; toast('حاول مجددًا', '#FFB3C7'); list.push({ q: q[2], a: q[3], u: it.t, ok: false });
+      clearWave('again'); if (lives <= 0) { pending = null; setTimeout(() => end(false), 500); }
+    }
+    hud();
+  }
+  function star(x, y, r) { cx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; cx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } cx.closePath(); }
+  function rr(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+  const COLS = ['#9FD3FF', '#FFC48A', '#B8F0A8', '#FFB3C7'];
+  function draw(dt) {
+    cx.clearRect(0, 0, W, H); cx.save();
+    if (shakeT > 0) { shakeT -= dt; cx.translate((Math.random() - .5) * 10, (Math.random() - .5) * 6); }
+    // مسارات الأرض
+    const gy = H - 40;
+    for (let i = 0; i < N; i++) { const x = LX(i) - LW() / 2 + 6; cx.fillStyle = i === lane ? 'rgba(255,227,138,.3)' : 'rgba(255,255,255,.04)'; rr(x, gy, LW() - 12, 30, 15); cx.fill(); cx.strokeStyle = i === lane ? '#FFE38A' : 'rgba(244,241,232,.35)'; cx.lineWidth = 2.5; cx.stroke(); }
+    const qb = $('hQ').getBoundingClientRect(), top = qb.bottom - cv.getBoundingClientRect().top - 6;
+    cx.save(); cx.beginPath(); cx.rect(0, top, W, H); cx.clip();
+    cx.strokeStyle = 'rgba(244,241,232,.14)'; cx.setLineDash([10, 12]); cx.lineWidth = 2;
+    for (let i = 1; i < N; i++) { const x = W - LW() * i; cx.beginPath(); cx.moveTo(x, top); cx.lineTo(x, gy - 10); cx.stroke(); }
+    cx.setLineDash([]);
+    for (const it of items) {
+      cx.globalAlpha = it.a;
+      if (it.k === 'ans') {
+        const x = it.x - it.w / 2, y = it.y - it.h / 2, c = COLS[it.lane % 4];
+        cx.fillStyle = 'rgba(20,40,32,.78)'; rr(x, y, it.w, it.h, 18); cx.fill();
+        cx.lineWidth = 3; cx.strokeStyle = '#F4F1E8'; cx.setLineDash([14, 3, 6, 2]); rr(x, y, it.w, it.h, 18); cx.stroke(); cx.setLineDash([]);
+        cx.strokeStyle = c; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(x + 14, y + 7); cx.lineTo(x + it.w - 14, y + 7); cx.stroke();
+        cx.fillStyle = '#F4F1E8'; cx.font = `800 ${it.fs}px Tajawal`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.direction = 'rtl';
+        const lh = it.fs + 6, y0 = it.y + 4 - (it.lines.length - 1) * lh / 2; it.lines.forEach((l, k) => cx.fillText(l, it.x, y0 + k * lh));
+      } else if (it.k === 'star') {
+        cx.fillStyle = 'rgba(255,227,138,.35)'; star(it.x, it.y, 24); cx.fill(); cx.strokeStyle = '#FFE38A'; cx.lineWidth = 3; cx.stroke();
+        cx.fillStyle = '#FFE38A'; cx.font = '900 13px Tajawal'; cx.textAlign = 'center'; cx.fillText('+٢', it.x, it.y + 3);
+      } else {
+        cx.fillStyle = 'rgba(255,179,199,.25)'; cx.beginPath(); cx.arc(it.x, it.y, 20, 0, 7); cx.fill(); cx.strokeStyle = '#FFB3C7'; cx.lineWidth = 3; cx.stroke();
+        cx.strokeStyle = '#F4F1E8'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(it.x + 8, it.y - 16); cx.quadraticCurveTo(it.x + 16, it.y - 28, it.x + 10, it.y - 32); cx.stroke();
+        cx.fillStyle = '#FF8A2B'; cx.beginPath(); cx.arc(it.x + 10, it.y - 33, 4.5, 0, 7); cx.fill();
+        cx.fillStyle = '#FFB3C7'; cx.font = '900 13px Tajawal'; cx.textAlign = 'center'; cx.fillText('−٢', it.x, it.y + 4);
+      }
+    }
+    cx.restore(); cx.globalAlpha = 1;
+    const pw = PW(), ph = pw * 1.4, py = H - ph - 14;
+    if (img && img.complete) cx.drawImage(img, px - pw / 2, py, pw, ph);
+    cx.restore();
+  }
+  function step(t) {
+    if (!run) return; const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
+    px += (LX(lane) - px) * Math.min(1, dt * 16);
+    const pw = PW(), ph = pw * 1.4, py = H - ph - 14, by = py + ph * .62;
+    for (const it of items) {
+      if (it.fade) { it.a -= dt * 3; it.y += it.v * dt * .4; continue; }
+      it.y += it.v * dt;
+      if (!it.done && it.lane === lane) { const half = it.k === 'ans' ? it.h / 2 : 20; if (it.y + half >= by && it.y - half <= by + 30) { it.done = true; catchIt(it); } }
+    }
+    items = items.filter(it => !it.done && it.a > 0 && it.y < H + 80);
+    if (wave && wave.items.every(i => i.done || i.y >= H + 60)) clearWave('again');
+    if (pending && !wave) { waitT -= dt; if (waitT <= 0 && !items.some(i => i.k === 'ans')) { pending = null; spawn(); } }
+    bonusT -= dt;
+    if (bonusT <= 0) { bonusT = 4 + Math.random() * 3; const busy = new Set(items.filter(i => i.k === 'ans' && i.y > -260 && i.y < H * .7).map(i => i.lane)); const free = [...Array(N).keys()].filter(i => !busy.has(i)); if (free.length) { const l = free[Math.random() * free.length | 0]; items.push({ k: Math.random() < .6 ? 'star' : 'bomb', lane: l, x: LX(l), y: -30, v: speed() * 1.05, a: 1 }); } }
+    draw(dt); raf = requestAnimationFrame(step);
+  }
+  function end(won, quit) {
+    if (!run) return; run = false; cancelAnimationFrame(raf);
+    let best = 0; saveMe(r => { r.hunter.games++; r.hunter.best = Math.max(r.hunter.best, score); best = r.hunter.best; });
+    if (won) sfx('win'); else sfx('lose');
+    resultModal({ title: won ? 'أجبت عن كل الأسئلة!' : quit ? 'أنهيت اللعبة' : 'انتهت الحيوات', big: '⭐ ' + AR(score), line: `إجابات صحيحة: ${AR(correct)} من ${AR(Q.length)} — أفضل نتيجة: ${AR(best)}`, who: CHAR.hunter(), list, replay: start });
+  }
+  function start() {
+    stopAllGames(); show('s-hunter'); size();
+    Q = pool(S.branch, S.lesson); qi = 0; score = 0; lives = 5; correct = 0; lvl = 1; items = []; wave = null; pending = null; list = []; bonusT = 4;
+    img = imgOf(CHAR.hunter()); lane = 0; px = LX(0); hud(); setQ(); spawn();
+    run = true; last = performance.now(); raf = requestAnimationFrame(step);
+    ONEXIT = () => end(false, true);
+  }
+  function stop() { run = false; cancelAnimationFrame(raf); }
+  const toLane = e => { const x = e.clientX - cv.getBoundingClientRect().left; lane = Math.max(0, Math.min(N - 1, Math.floor((W - x) / LW()))); };
+  cv.addEventListener('pointerdown', e => { if (run) { toLane(e); sfx('click'); } });
+  cv.addEventListener('pointermove', e => { if (run && e.buttons) toLane(e); });
+  const move = d => { if (run) { lane = Math.max(0, Math.min(N - 1, lane + d)); } };
+  $('hL').onclick = () => move(1); $('hR').onclick = () => move(-1);
+  addEventListener('keydown', e => { if (!run) return; if (e.key === 'ArrowLeft') move(1); if (e.key === 'ArrowRight') move(-1); });
+  addEventListener('resize', () => { if (run) size(); });
+  window.__hunt = () => ({ items, W, H, px, lane, N });
+  return { start, stop };
+})();
+
+/* =====================================================================
+   شدّ الحبل (على الجهاز نفسه أو عبر الشبكة)
+   ===================================================================== */
+let TUG = null, TUGT = null;
+const QSEC = 15;
+function tugBase(qs, names) {
+  return { qs, idx: 0, rope: 0, sb: 0, sr: 0, ans: {}, res: [], names, locked: {}, list: [], t0: Date.now() };
+}
+function tugLocal() {
+  stopAllGames(); show('s-tug');
+  const qs = pool(S.branch, S.lesson); const pick = [];
+  for (const lv of [1, 2, 3]) pick.push(...qs.filter(q => q[1] === lv).slice(0, lv === 3 ? 4 : 3));
+  while (pick.length < 10 && qs.length > pick.length) { const q = qs.find(x => !pick.includes(x)); if (!q) break; pick.push(q); }
+  TUG = Object.assign(tugBase(pick.slice(0, 10), { b: ME.name, r: '' }), { mode: 'local' });
+  $('tmB').innerHTML = CHAR.blue(); $('tmR').innerHTML = CHAR.red();
+  ONEXIT = () => tugEnd(true);
+  tugRound();
+}
+function padHTML(side, q, interactive, nameCtl) {
+  const opts = shuffle(q.slice(3, 7));
+  return `<h4>${nameCtl}<span class="sc" id="sc${side}">${AR(side === 'b' ? TUG.sb : TUG.sr)}</span></h4>
+   ${opts.map(o => `<button class="opt" data-o="${esc(o)}" ${interactive ? '' : 'disabled'}>${esc(o)}</button>`).join('')}<div class="st" id="st${side}"></div>`;
+}
+function nameSelect(side) {
+  const cur = TUG.names[side]; const names = allNames();
+  return `<select id="nm${side}"><option value="">${side === 'r' ? 'الفارس الأحمر' : 'الفارس الأزرق'}</option>${names.map(n => `<option ${n === cur ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+}
+function tugRound() {
+  const q = TUG.qs[TUG.idx]; if (!q) return tugEnd();
+  TUG.locked = {}; TUG.done = false;
+  $('tNum').textContent = `السؤال ${AR(TUG.idx + 1)} من ${AR(TUG.qs.length)} — ${LESSONS[q[0]].t}`; $('tQ').textContent = q[2];
+  const online = TUG.mode === 'online', me = TUG.role;
+  const lbl = s => online ? `<span>${esc(TUG.names[s])}${(me === 'h') === (s === 'b') ? ' (أنت)' : ''}</span>` : nameSelect(s);
+  $('padB').innerHTML = padHTML('b', q, !online || me === 'h', lbl('b'));
+  $('padR').innerHTML = padHTML('r', q, !online || me === 'g', lbl('r'));
+  $('padB').className = 'pad b'; $('padR').className = 'pad r';
+  if (!online) ['b', 'r'].forEach(s => { const sel = $('nm' + s); sel.onchange = () => TUG.names[s] = sel.value; });
+  else { const other = me === 'h' ? 'r' : 'b'; $('st' + other).textContent = 'ينتظر إجابته…'; }
+  ['b', 'r'].forEach(s => $('pad' + (s === 'b' ? 'B' : 'R')).querySelectorAll('.opt').forEach(btn => btn.onclick = () => tugAnswer(s, btn)));
+  ropeDraw();
+  let left = QSEC; tick(left); clearInterval(TUGT);
+  TUGT = setInterval(() => { left--; tick(left); if (left <= 0) { clearInterval(TUGT); if (TUG.mode === 'local') tugResolve(null); else if (TUG.role === 'h') hostResolve(null); } }, 1000);
+}
+function tick(s) { $('tSec').textContent = AR(Math.max(0, s)); $('tRing').style.strokeDashoffset = 138.2 * (1 - Math.max(0, s) / QSEC); }
+function ropeDraw() { const step = Math.min(70, $('rope').clientWidth * .07); $('rope').style.transform = `translateX(${TUG.rope * step}px)`; }
+function tugAnswer(side, btn) {
+  if (!TUG || TUG.done || TUG.locked[side]) return;
+  const q = TUG.qs[TUG.idx]; const ok = btn.dataset.o === q[3];
+  btn.classList.add(ok ? 'ok' : 'no'); sfx(ok ? 'ok' : 'no');
+  if (TUG.mode === 'online') { TUG.locked[side] = true; $(side === 'b' ? 'padB' : 'padR').classList.add('lock'); FB.put(`rooms/${TUG.rid}/a/${TUG.idx}/${TUG.role}`, { ok, u: btn.dataset.o }); return; }
+  if (ok) tugResolve(side, btn.dataset.o);
+  else { TUG.locked[side] = true; $(side === 'b' ? 'padB' : 'padR').classList.add('lock'); $('st' + side).textContent = 'إجابة خاطئة — انتظر السؤال التالي'; TUG.wrongU = TUG.wrongU || {}; TUG.wrongU[side] = btn.dataset.o; if (TUG.locked.b && TUG.locked.r) tugResolve(null); }
+}
+function tugResolve(win) {
+  if (TUG.done) return; TUG.done = true; clearInterval(TUGT);
+  const q = TUG.qs[TUG.idx];
+  applyWin(win, q);
+  setTimeout(() => { if (!TUG) return; TUG.idx++; TUG.wrongU = {}; if (TUG.idx >= TUG.qs.length || Math.abs(TUG.rope) >= 5) tugEnd(); else tugRound(); }, 1500);
+}
+function applyWin(win, q) {
+  const nm = s => TUG.names[s] || (s === 'b' ? 'الفارس الأزرق' : 'الفارس الأحمر');
+  if (win === 'b') { TUG.rope++; TUG.sb++; } else if (win === 'r') { TUG.rope--; TUG.sr++; }
+  if (win) { sfx('pull'); const el = $(win === 'b' ? 'tmB' : 'tmR'); el.classList.remove('pull'); void el.offsetWidth; el.classList.add('pull'); toast(nm(win) + ' يشدّ!', win === 'b' ? '#9FD3FF' : '#FFB3C7'); }
+  ['b', 'r'].forEach(s => { const pad = $(s === 'b' ? 'padB' : 'padR'); pad.classList.add('lock'); pad.querySelectorAll('.opt').forEach(o => { if (o.dataset.o === q[3]) o.classList.add('ok'); }); $('sc' + s).textContent = AR(s === 'b' ? TUG.sb : TUG.sr); });
+  if (!win) { $('stb').textContent = $('str').textContent = 'لم يُجب أحد إجابة صحيحة'; }
+  TUG.list.push({ q: q[2], a: q[3], ok: !!win, u: win ? '' : 'لا أحد', who: win ? nm(win) : '' });
+  ropeDraw();
+}
+function tugEnd(quit) {
+  clearInterval(TUGT); if (!TUG) return; const T = TUG;
+  const nm = s => T.names[s] || (s === 'b' ? 'الفارس الأزرق' : 'الفارس الأحمر');
+  const win = T.rope > 0 || (T.rope === 0 && T.sb > T.sr) ? 'b' : T.rope < 0 || T.sr > T.sb ? 'r' : null;
+  const mySide = T.mode === 'online' ? (T.role === 'h' ? 'b' : 'r') : (T.names.b === ME.name ? 'b' : T.names.r === ME.name ? 'r' : null);
+  saveMe(r => { r.tug.games++; if (win && win === mySide) r.tug.wins++; });
+  if (T.mode === 'online') { leaveRoom(true); if (window.SZ) SZ.match(win && win === mySide); }
+  TUG = null; sfx(win ? 'win' : 'lose');
+  resultModal({ title: quit ? 'انتهت المباراة' : win ? 'فاز ' + nm(win) + '!' : 'تعادل!', big: `${AR(T.sb)} : ${AR(T.sr)}`, line: `${esc(nm('b'))} (الأزرق) مقابل ${esc(nm('r'))} (الأحمر)`, who: win === 'r' ? CHAR.red() : CHAR.blue(), list: T.list.map(x => ({ ...x, a: x.a + (x.who ? ' — أجاب: ' + x.who : '') })), replay: T.mode === 'online' ? () => { renderProg(); show('s-prog'); } : tugLocal });
+}
+
+/* ---- شدّ الحبل عبر الشبكة ---- */
+let WAIT = null;
+async function invite(toSid, toName) {
+  if (window.SZ) { SZ.challenge(toSid, toName); return; }
+  if (!FB.on) return;
+  const rid = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const br = S.branch || 'n', ls = S.branch ? S.lesson : 'all';
+  const qs = pool(br, ls); const pick = [];
+  for (const lv of [1, 2, 3]) pick.push(...qs.filter(q => q[1] === lv).slice(0, lv === 3 ? 4 : 3));
+  const ids = pick.slice(0, 10).map(q => MCQ.indexOf(q));
+  await FB.put('rooms/' + rid, { host: ME.sid, hostName: ME.name, guest: toSid, guestName: toName, status: 'waiting', q: ids, idx: 0, rope: 0, sb: 0, sr: 0, ts: { '.sv': 'timestamp' } });
+  await FB.post('invites/' + toSid, { from: ME.sid, fromName: ME.name, rid, ts: { '.sv': 'timestamp' } });
+  WAIT = rid;
+  const b = modal(`<div class="who">${CHAR.blue()}</div><h2>أُرسلت الدعوة</h2><p style="font-weight:700">بانتظار ${esc(toName)} لقبول التحدّي… (تظهر دعوتك له باللون الأخضر ما دمت هنا)</p><div class="acts"><button class="btn red" id="wCancel">إلغاء الدعوة</button></div>`, false);
+  b.querySelector('#wCancel').onclick = () => { cancelWait(); closeModal(); };
+  FB.listen('room', 'rooms/' + rid, d => { if (d && d.status === 'playing' && WAIT === rid) { WAIT = null; closeModal(); startOnlineTug(rid, 'h', d); } else if (d && d.status === 'declined' && WAIT === rid) { cancelWait(); modal(`<h2>اعتذر زميلك</h2><p>يمكنك دعوة فارس آخر.</p><div class="acts"><button class="btn" onclick="document.getElementById('modal').classList.add('hidden')">حسنًا</button></div>`); } });
+}
+function cancelWait() { if (!WAIT) return; FB.patch('rooms/' + WAIT, { status: 'cancelled' }); FB.stop('room'); WAIT = null; }
+async function acceptInvite(key, inv) {
+  const room = await FB.get('rooms/' + inv.rid);
+  if (!room || room.status !== 'waiting' || !online(inv.from)) { modal(`<h2>انتهت الدعوة</h2><p>خرج صاحب الدعوة من اللعبة.</p><div class="acts"><button class="btn" id="okx">حسنًا</button></div>`).querySelector('#okx').onclick = closeModal; FB.del(`invites/${ME.sid}/${key}`); return; }
+  await FB.patch('rooms/' + inv.rid, { status: 'playing', guest: ME.sid, guestName: ME.name });
+  FB.del(`invites/${ME.sid}/${key}`); closeModal();
+  startOnlineTug(inv.rid, 'g', room);
+}
+function startOnlineTug(rid, role, room) {
+  stopAllGames(); show('s-tug'); WHERE = 'شدّ الحبل'; beat();
+  TUG = Object.assign(tugBase(room.q.map(i => MCQ[i]).filter(Boolean), { b: room.hostName, r: room.guestName }), { mode: 'online', rid, role, shown: -1, resolved: {} });
+  $('tmB').innerHTML = CHAR.blue(); $('tmR').innerHTML = CHAR.red();
+  ONEXIT = () => { leaveRoom(); tugEnd(true); };
+  FB.listen('room', 'rooms/' + rid, d => onRoom(d));
+}
+function onRoom(d) {
+  if (!TUG || TUG.mode !== 'online' || !d) return;
+  if (d.status === 'left' && !TUG.ending) { TUG.ending = true; toast('غادر المنافس', '#FFB3C7'); setTimeout(() => tugEnd(true), 900); return; }
+  // نتائج الأسئلة السابقة
+  const res = d.res || {};
+  for (const k in res) {
+    const i = +k; if (TUG.resolved[i] || i !== TUG.idx) continue;
+    TUG.resolved[i] = 1; TUG.done = true; clearInterval(TUGT);
+    const w = res[k] === 'none' ? null : res[k];
+    applyWin(w, TUG.qs[i]);
+  }
+  if (d.status === 'done' && !TUG.ending) { TUG.ending = true; const all = Object.values(res); TUG.sb = all.filter(x => x === 'b').length; TUG.sr = all.filter(x => x === 'r').length; TUG.rope = TUG.sb - TUG.sr; setTimeout(() => tugEnd(), 1400); return; }
+  if (typeof d.idx === 'number' && d.idx !== TUG.shown && d.idx < TUG.qs.length) { TUG.idx = d.idx; TUG.shown = d.idx; tugRound(); }
+  // الخصم أجاب؟
+  const a = (d.a || {})[TUG.idx] || {}; const other = TUG.role === 'h' ? 'g' : 'h'; const os = other === 'h' ? 'b' : 'r';
+  if (a[other] && !TUG.done && $('st' + os)) $('st' + os).textContent = a[other].ok ? 'أجاب!' : 'أخطأ';
+  if (TUG.role === 'h' && !TUG.done) { const h = a.h, g = a.g; if ((h && h.ok) || (g && g.ok)) hostResolve(h && h.ok ? 'b' : 'r'); else if (h && g) hostResolve(null); }
+}
+function hostResolve(win) {
+  if (!TUG || TUG.hostDone === TUG.idx) return; TUG.hostDone = TUG.idx;
+  const i = TUG.idx; const rope = (TUG.rope || 0) + (win === 'b' ? 1 : win === 'r' ? -1 : 0);
+  FB.patch('rooms/' + TUG.rid, { ['res/' + i]: win || 'none', rope });
+  setTimeout(() => { if (!TUG) return; const end = i + 1 >= TUG.qs.length || Math.abs(rope) >= 5; FB.patch('rooms/' + TUG.rid, end ? { status: 'done' } : { idx: i + 1 }); }, 1600);
+}
+function leaveRoom(silent) { if (!TUG || TUG.mode !== 'online') return; if (!silent) FB.patch('rooms/' + TUG.rid, { status: 'left' }); FB.stop('room'); }
+
+/* ---- الدعوات (الجرس) ---- */
+const ROOMST = {}; let LIVEN = 0;
+async function refreshBell(fetchRooms) {
+  const keys = Object.keys(INVITES || {});
+  if (fetchRooms) for (const k of keys) { const v = INVITES[k]; if (!v) continue; ROOMST[v.rid] = await FB.get('rooms/' + v.rid + '/status'); }
+  const live = keys.filter(k => INVITES[k] && ROOMST[INVITES[k].rid] === 'waiting' && online(INVITES[k].from));
+  $('bellN').textContent = AR(live.length); $('bellN').classList.toggle('hidden', !live.length);
+  if (live.length > LIVEN) { sfx('star'); toast('دعوة جديدة إلى شدّ الحبل!', '#B8F0A8'); } LIVEN = live.length;
+}
+$('bell').onclick = async () => {
+  sfx('click'); await refreshBell(true);
+  const keys = Object.keys(INVITES || {}).sort((a, b) => (INVITES[b].ts || 0) - (INVITES[a].ts || 0));
+  const b = modal(`<h2>دعوات شدّ الحبل</h2><p style="font-weight:600;color:var(--mut)">الأخضر: صاحب الدعوة ما زال ينتظرك — الأحمر: خرج من اللعبة</p>
+   <div>${keys.map(k => { const v = INVITES[k]; const g = ROOMST[v.rid] === 'waiting' && online(v.from); return `<div class="inv-item ${g ? 'g' : 'r'}"><span>${esc(v.fromName)} يدعوك إلى شدّ الحبل</span>${g ? `<button data-acc="${k}">قبول</button><button data-dec="${k}">اعتذار</button>` : `<button data-del="${k}">حذف</button>`}</div>`; }).join('') || '<p>لا توجد دعوات.</p>'}</div>
+   <div class="acts"><button class="btn ghost" id="bClose">إغلاق</button></div>`);
+  b.querySelector('#bClose').onclick = closeModal;
+  b.querySelectorAll('[data-acc]').forEach(x => x.onclick = () => { if (!ME) return; acceptInvite(x.dataset.acc, INVITES[x.dataset.acc]); });
+  b.querySelectorAll('[data-dec]').forEach(x => x.onclick = () => { const v = INVITES[x.dataset.dec]; FB.patch('rooms/' + v.rid, { status: 'declined' }); FB.del(`invites/${ME.sid}/${x.dataset.dec}`); closeModal(); });
+  b.querySelectorAll('[data-del]').forEach(x => x.onclick = () => { FB.del(`invites/${ME.sid}/${x.dataset.del}`); x.closest('.inv-item').remove(); });
+};
+
+/* =====================================================================
+   المحقق النحوي / الإملائي
+   ===================================================================== */
+const DETINFO = {
+  n: { data: DET_N, key: 'detN', ch: () => CHAR.detN(), name: 'المحقق نحوي', story: 'سرق «المخرّب» خريطة قواعد مدينة الضاد، وبعثر الأخطاء النحوية في الجمل! في كل ملف ١٠ جمل: المس الكلمة الخطأ ثم اختر تصويبها خلال دقيقة. اجمع ١٠ نقاط خبرة لتفتح الملف التالي، وحلّ القضية بعد الملف الخامس!', files: ['الأفعال الهاربة', 'الألف والياء المتنكّرتان', 'لغز المجهول', 'شبكة الجموع', 'المواجهة الكبرى'], map: MAP_N, mapT: 'خريطة النحو' },
+  i: { data: DET_I, key: 'detI', ch: () => CHAR.detI(), name: 'المحقق إملائي', story: 'اختفت الهمزات من «جزيرة الإملاء» وتاهت ألف «ابن» بين الأسماء! في كل ملف ١٠ جمل: المس الكلمة المكتوبة خطأً ثم اختر صوابها خلال دقيقة. اجمع ١٠ نقاط خبرة لتفتح الملف التالي، وحلّ اللغز بعد الملف الخامس!', files: ['همزة تائهة', 'ألف مفقودة', 'أثر الأمر والمصدر', 'شهود النداء', 'اللغز الأخير'], map: MAP_I, mapT: 'خريطة الإملاء' }
+};
+let DET = null, DETT = null;
+function detMap(kind) {
+  stopAllGames(); show('s-det'); const I = DETINFO[kind]; const r = rec(ME.sid, ME.name)[I.key];
+  const solved = r.xp[4] >= 10;
+  ONEXIT = () => { stopAllGames(); menuGames(); };
+  $('detBox').innerHTML = `<div class="title-band"><button class="back" id="dBack">رجوع</button><div><h2>${I.name}</h2><p style="color:var(--mut)">نقاط الخبرة: ${AR(r.xp.reduce((a, b) => a + b, 0))} / ١٠٠</p></div></div>
+  <div class="case-map"><div class="cases">${I.files.map((f, s) => { const lock = s + 1 > r.u; const x = r.xp[s]; return `<button class="case ${lock ? 'locked' : ''}" data-s="${s + 1}" ${lock ? 'disabled' : ''}><span class="st">الملف ${AR(s + 1)}</span><h3>${f}</h3><div class="xpbar"><i style="width:${x * 5}%"></i></div><span class="st">${lock ? '🔒 مغلق' : `الخبرة ${AR(x)}/٢٠`}</span>${x >= 10 ? '<span class="stamp">مُغلَق بنجاح</span>' : ''}</button>`; }).join('')}
+   <button class="case" id="dSolve" ${solved ? '' : 'disabled'} style="${solved ? 'background:linear-gradient(#ffe08a,#f5b820)' : 'filter:grayscale(.9) brightness(.7)'}"><span class="st">الجائزة</span><h3>حلّ القضية</h3><span class="st">${solved ? 'افتح ' + I.mapT : '🔒 أنهِ الملفات الخمسة'}</span></button></div>
+  <div class="det-side"><div class="who">${I.ch()}</div><div class="speech">${I.story}</div></div></div>`;
+  $('dBack').onclick = () => { sfx('click'); menuGames(); };
+  $('detBox').querySelectorAll('[data-s]').forEach(c => c.onclick = () => { sfx('click'); detStart(kind, +c.dataset.s); });
+  $('dSolve').onclick = () => { sfx('win'); openMap(kind); };
+}
+function detStart(kind, stage) {
+  const I = DETINFO[kind];
+  DET = { kind, stage, list: shuffle(I.data.filter(d => d[0] === stage)), i: 0, xp: 0, rev: [] };
+  ONEXIT = () => detEnd(true);
+  detQ();
+}
+function detQ() {
+  clearInterval(DETT); const I = DETINFO[DET.kind]; const d = DET.list[DET.i]; if (!d) return detEnd();
+  DET.step = 1; DET.tries = 0; DET.left = 60;
+  const toks = d[1].split(' ');
+  $('detBox').innerHTML = `<div class="det-play"><div class="det-head"><div class="who">${I.ch()}</div><div style="flex:1"><h2 style="font-size:28px">الملف ${AR(DET.stage)}: ${I.files[DET.stage - 1]}</h2><div style="font-weight:700;color:var(--mut)">الجملة ${AR(DET.i + 1)} من ${AR(DET.list.length)} — الخبرة ${AR(DET.xp)}</div></div>
+   <svg class="ring" viewBox="0 0 52 52" style="width:64px;height:64px"><circle cx="26" cy="26" r="22" fill="#fff" stroke="#334155" stroke-width="6"/><circle id="dRing" cx="26" cy="26" r="22" fill="none" stroke="#f5b820" stroke-width="6" stroke-dasharray="138.2" transform="rotate(-90 26 26)"/><text id="dSec" x="26" y="32" text-anchor="middle" font-weight="900" font-size="16" fill="#06325a">٦٠</text></svg></div>
+   <div class="evidence"><span class="lab">دليل رقم ${AR(DET.i + 1)}</span><div class="words">${toks.map((t, k) => `<button class="w" data-k="${k}">${esc(t)}</button>`).join('')}</div></div>
+   <div class="clue"><b>🔎 دليل المحقق:</b> ${esc(d[6] || '')}</div>
+   <div class="det-hint" id="dHint">المس الكلمة التي فيها الخطأ</div><div class="fix-opts" id="dFix"></div></div>`;
+  $('detBox').querySelectorAll('.w').forEach(w => w.onclick = () => detTap(w, toks));
+  DETT = setInterval(() => { DET.left--; $('dSec').textContent = AR(Math.max(0, DET.left)); $('dRing').style.strokeDashoffset = 138.2 * (1 - DET.left / 60); if (DET.left <= 10) $('dRing').style.stroke = '#FFB3C7'; if (DET.left <= 0) { clearInterval(DETT); detTimeout(); } }, 1000);
+}
+function detTap(w, toks) {
+  if (DET.step !== 1) return; const d = DET.list[DET.i];
+  if (toks[+w.dataset.k] === d[2]) { DET.xp++; sfx('ok'); w.classList.add('found'); toast('+١ خبرة', '#FFE38A'); detFix(w); }
+  else { DET.tries++; sfx('no'); w.classList.remove('bad'); void w.offsetWidth; w.classList.add('bad'); $('dHint').textContent = DET.tries >= 2 ? 'انتبه! هذه هي الكلمة الخطأ:' : 'ليست هذه… ابحث مرة أخرى (محاولة أخيرة)'; if (DET.tries >= 2) { const t = [...$('detBox').querySelectorAll('.w')].find(x => toks[+x.dataset.k] === d[2]); t.classList.add('found'); detFix(t, true); } }
+}
+function detFix(w, missed) {
+  DET.step = 2; DET.missed = !!missed; const d = DET.list[DET.i];
+  $('dHint').textContent = (missed ? 'انتبه! هذه هي الكلمة الخطأ. ' : 'كشفتها! ') + 'اختر التصويب الصحيح:';
+  $('dFix').innerHTML = shuffle(d.slice(3, 6)).map(o => `<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('');
+  $('dFix').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if (DET.step !== 2) return; DET.step = 3; clearInterval(DETT);
+    const ok = b.dataset.o === d[3]; b.classList.add(ok ? 'ok' : 'no');
+    $('dFix').querySelectorAll('.opt').forEach(x => { if (x.dataset.o === d[3]) x.classList.add('ok'); });
+    if (ok) { DET.xp++; sfx('ok'); w.textContent = d[3]; w.classList.remove('found'); w.classList.add('fixed'); toast('+١ خبرة', '#FFE38A'); } else sfx('no');
+    DET.rev.push({ q: d[1], a: `${d[2]} ← ${d[3]}`, ok: ok && !DET.missed, u: ok ? 'لم تكتشف الخطأ وحدك' : b.dataset.o });
+    setTimeout(() => { DET.i++; detQ(); }, ok ? 1300 : 2000);
+  });
+}
+function detTimeout() {
+  const d = DET.list[DET.i]; DET.step = 3; sfx('no');
+  $('dHint').textContent = `انتهى الوقت! الخطأ: «${d[2]}» وصوابه: «${d[3]}»`;
+  DET.rev.push({ q: d[1], a: `${d[2]} ← ${d[3]}`, ok: false, u: 'انتهى الوقت' });
+  setTimeout(() => { DET.i++; detQ(); }, 2200);
+}
+function detEnd(quit) {
+  clearInterval(DETT); if (!DET) return; const D = DET; DET = null; const I = DETINFO[D.kind];
+  let firstSolve = false, pass = D.xp >= 10;
+  saveMe(r => { const x = r[I.key]; const before = x.xp[4] >= 10; x.xp[D.stage - 1] = Math.max(x.xp[D.stage - 1], D.xp); if (pass && x.u < Math.min(5, D.stage + 1)) x.u = Math.min(5, D.stage + 1); if (!before && x.xp[4] >= 10) firstSolve = true; });
+  sfx(pass ? 'win' : 'lose');
+  const extra = firstSolve ? `<p style="font-weight:900;color:#FFC48A;font-size:20px">🎉 حللت القضية! حصلت على ${I.mapT}</p><button class="btn green" id="mMap" style="width:100%">افتح ${I.mapT}</button>` : '';
+  resultModal({ title: quit ? 'أُغلق الملف' : pass ? (D.stage < 5 ? 'فتحت الملف التالي!' : 'أغلقت الملف الأخير!') : 'تحتاج إلى خبرة أكثر', big: AR(D.xp) + ' / ٢٠', line: pass ? 'نقاط خبرة رائعة يا محقق!' : 'اجمع ١٠ نقاط خبرة على الأقل لفتح الملف التالي.', who: I.ch(), list: D.rev, replay: () => detStart(D.kind, D.stage), extra });
+  const b = $('mbox'); const games = b.querySelector('#mGames'); games.textContent = 'ملفات القضية'; games.onclick = () => { closeModal(); detMap(D.kind); };
+  if (firstSolve) b.querySelector('#mMap').onclick = () => { closeModal(); openMap(D.kind); };
+}
+function openMap(kind) {
+  stopAllGames(); const I = DETINFO[kind]; const M = I.map; const cols = ['#9FD3FF', '#FFC48A', '#D7B8FF', '#B8F0A8', '#FFB3C7', '#FFE38A'];
+  $('mapTitle').textContent = I.mapT;
+  $('mindBox').innerHTML = `<div class="mind-c">${M.c}</div><div class="mind-k">${M.k.map((k, i) => `<div class="mk" style="--c:${cols[i % cols.length]}"><h3>${k.t}</h3><ul>${k.r.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`;
+  $('mapCopy').onclick = () => { const t = M.c + '\n' + M.k.map(k => '• ' + k.t + '\n' + k.r.map(x => '   - ' + x).join('\n')).join('\n'); navigator.clipboard?.writeText(t).then(() => toast('نُسخ', '#B8F0A8'), () => toast('تعذّر النسخ', '#FFB3C7')); };
+  NAV.length = 0; NAV.push('s-start', 's-branch', 's-lesson', 's-games'); show('s-map', false);
+  document.querySelector('#s-map [data-back]').onclick = () => { sfx('click'); detMap(kind); };
+}
+
+/* =====================================================================
+   مهندس الجملة
+   ===================================================================== */
+let ENGS = null;
+function engStart() {
+  stopAllGames(); show('s-eng');
+  let items = ENG.filter(e => e[0] === S.branch && (S.lesson === 'all' || e[1] === S.lesson));
+  if (items.length < 5) items = ENG.filter(e => e[0] === S.branch);
+  items = [1, 2, 3].flatMap(lv => shuffle(items.filter(e => e[2] === lv))).slice(0, 10);
+  ENGS = { items, i: 0, pts: 0, rev: [] };
+  ONEXIT = () => engEnd(true);
+  engQ();
+}
+function engQ() {
+  const e = ENGS.items[ENGS.i]; if (!e) return engEnd();
+  const words = e[4].split(' '); ENGS.tiles = shuffle(words.concat(e[5])).map((t, k) => ({ t, k })); ENGS.placed = []; ENGS.tries = 0; ENGS.lock = false;
+  $('engBox').innerHTML = `<div class="title-band" style="max-width:980px;margin:0 auto 14px"><div><h2 style="color:var(--deep);text-shadow:none">مهندس الجملة</h2><p style="color:var(--mut)">الجملة ${AR(ENGS.i + 1)} من ${AR(ENGS.items.length)} — النقاط ${AR(ENGS.pts)}</p></div></div>
+  <div class="eng-play"><div class="eng-board"><span class="eng-hint">ابنِ: ${esc(e[3])} — ${esc(LESSONS[e[1]].t)}</span><p style="margin:0 0 8px;font-weight:700;color:var(--mut)">المس الكلمات بالترتيب الصحيح. انتبه: بين القطع كلمة مخادعة لا مكان لها!</p>
+   <div class="slots" id="eSlots"></div><div class="tiles" id="eTiles"></div>
+   <div class="row-btns"><button class="btn green" id="eCheck">تحقّق من البناء</button><button class="btn ghost" id="eClear">مسح</button></div><div id="eMsg" style="text-align:center;font-weight:800;margin-top:10px;min-height:28px"></div></div>
+   <div class="tower"><div class="who">${CHAR.eng()}</div><div class="bricks">${Array.from({ length: ENGS.pts }, () => '<div class="brick"></div>').join('')}</div><b>البرج: ${AR(ENGS.pts)}</b></div></div>`;
+  engDraw();
+  $('eCheck').onclick = engCheck; $('eClear').onclick = () => { if (ENGS.lock) return; ENGS.placed = []; engDraw(); };
+}
+function engDraw() {
+  const e = ENGS.items[ENGS.i]; const n = e[4].split(' ').length;
+  $('eSlots').innerHTML = ENGS.placed.map(k => `<button class="tile" data-p="${k}">${esc(ENGS.tiles[k].t)}</button>`).join('') + Array.from({ length: Math.max(0, n - ENGS.placed.length) }, () => '<span class="slot"></span>').join('');
+  $('eTiles').innerHTML = ENGS.tiles.map((t, k) => `<button class="tile ${ENGS.placed.includes(k) ? 'used' : ''}" data-k="${k}">${esc(t.t)}</button>`).join('');
+  $('eTiles').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { if (ENGS.lock || ENGS.placed.length >= n) return; sfx('click'); ENGS.placed.push(+b.dataset.k); engDraw(); });
+  $('eSlots').querySelectorAll('[data-p]').forEach(b => b.onclick = () => { if (ENGS.lock) return; ENGS.placed = ENGS.placed.filter(x => x !== +b.dataset.p); engDraw(); });
+}
+function engCheck() {
+  if (ENGS.lock) return; const e = ENGS.items[ENGS.i]; const n = e[4].split(' ').length;
+  if (ENGS.placed.length < n) { $('eMsg').textContent = 'أكمل بناء الجملة أولًا'; return; }
+  const built = ENGS.placed.map(k => ENGS.tiles[k].t).join(' ');
+  if (built === e[4]) {
+    ENGS.lock = true; const p = ENGS.tries ? 1 : 2; ENGS.pts += p; sfx('ok'); $('eSlots').classList.add('ok'); $('eMsg').innerHTML = `<span style="color:#B8F0A8">بناء متين! +${AR(p)}</span>`;
+    ENGS.rev.push({ q: 'ابنِ: ' + e[3], a: e[4], ok: true }); setTimeout(() => { ENGS.i++; engQ(); }, 1300);
+  } else {
+    ENGS.tries++; sfx('no'); const s = $('eSlots'); s.classList.remove('no'); void s.offsetWidth; s.classList.add('no');
+    if (ENGS.tries < 2) $('eMsg').innerHTML = `<span style="color:#FFB3C7">البناء غير صحيح — حاول مرة أخرى${built.split(' ').includes(e[5]) ? ' (استعملت الكلمة المخادعة!)' : ''}</span>`;
+    else { ENGS.lock = true; $('eMsg').innerHTML = `<span style="color:#FFB3C7">الصحيح: ${esc(e[4])}</span>`; ENGS.rev.push({ q: 'ابنِ: ' + e[3], a: e[4], u: built, ok: false }); setTimeout(() => { ENGS.i++; engQ(); }, 2600); }
+  }
+}
+function engEnd(quit) {
+  if (!ENGS) return; const E = ENGS; ENGS = null; let best = 0;
+  saveMe(r => { r.eng.games++; r.eng.best = Math.max(r.eng.best, E.pts); best = r.eng.best; });
+  sfx(E.pts >= E.items.length ? 'win' : 'lose');
+  resultModal({ title: quit ? 'توقّف البناء' : 'اكتمل البرج!', big: '🧱 ' + AR(E.pts), line: `من ${AR(E.items.length * 2)} نقطة — أفضل نتيجة: ${AR(best)}`, who: CHAR.eng(), list: E.rev, replay: engStart });
+}
+
+/* =====================================================================
+   مكتبة الإعراب
+   ===================================================================== */
+const BOOKC = ['#2563eb', '#B8F0A8', '#c2410c', '#7c3aed', '#be123c'];
+const BOOKN = ['كتاب الحركات', 'كتاب الحروف', 'كتاب الموقع والعلامة', 'كتاب الجموع', 'كتاب الفرسان'];
+let LIBS = null;
+function libShelf() {
+  stopAllGames(); show('s-lib'); const r = rec(ME.sid, ME.name);
+  ONEXIT = () => { stopAllGames(); menuGames(); };
+  $('libBox').innerHTML = `<div class="wrap"><div class="lib-top"><button class="back" id="lBack">رجوع</button><div><h2 style="color:var(--ink);font-size:36px">مكتبة الإعراب</h2><p style="margin:0;color:var(--mut);font-weight:600">كل كتاب يحتاج ٢٠ نقطة لفتح الكتاب الذي بعده. حدّد علامة إعراب كل اسم، وابتداءً من الكتاب الثالث حدّد موقعه الإعرابي أيضًا.</p></div></div>
+  <div class="shelf-wrap"><div class="who" style="width:230px;height:250px">${CHAR.owl()}</div><div class="shelf">${LIB.map((_, b) => { const p = libBook(r, b); const lock = b > 0 && libBook(r, b - 1) < 20; const h = 210 + (b % 2) * 26 + b * 6; return `<button class="bk ${lock ? 'locked' : ''}" data-b="${b}" ${lock ? 'disabled' : ''} style="height:${h}px;background:linear-gradient(90deg,${shade(BOOKC[b], 20)},${BOOKC[b]} 40%,${shade(BOOKC[b], 10)})"><span class="band"></span><span class="bn">${AR(b + 1)}</span><span style="font-family:Tajawal;font-weight:800;font-size:12px;writing-mode:vertical-rl">${BOOKN[b]}</span><span class="bp">${AR(Math.min(p, 99))}/٢٠</span><span class="band"></span></button>`; }).join('')}</div></div></div>`;
+  $('lBack').onclick = () => { sfx('click'); menuGames(); };
+  $('libBox').querySelectorAll('[data-b]').forEach(c => c.onclick = () => { sfx('click'); libOpen(+c.dataset.b); });
+}
+function libOpen(b) {
+  LIBS = { b, order: shuffle(LIB[b].map((_, i) => i)), i: 0, pts: 0, rev: [] };
+  ONEXIT = () => libEnd(true);
+  libQ();
+}
+const NOSIGN = ['فعل', 'حرف جر'];
+const libGraded = w => LIBS.b >= 2 || !!w[2];
+const libNeedSign = (w, v) => LIBS.b < 2 ? !!w[2] : !NOSIGN.includes(v.r);
+const libDone = (w, v) => !libGraded(w) || (LIBS.b < 2 ? !!v.g : !!v.r && (!libNeedSign(w, v) || !!v.g));
+function libOk(w, v) { return LIBS.b < 2 ? v.g === w[2] : v.r === w[1] && (!w[2] || v.g === w[2]); }
+function libQ() {
+  const L = LIBS; const si = L.order[L.i]; if (si == null) return libEnd();
+  const s = LIB[L.b][si]; L.sel = s.map(() => ({ r: '', g: '' })); L.checked = false;
+  L.act = s.findIndex(w => libGraded(w));
+  const roles = L.b >= 2;
+  $('libBox').innerHTML = `<div class="lib-top" style="max-width:960px;margin:0 auto 12px"><div style="flex:1"><h2 style="color:var(--ink);font-size:30px">${BOOKN[L.b]} — الكتاب ${AR(L.b + 1)}</h2><p style="margin:0;color:var(--mut);font-weight:700">الجملة ${AR(L.i + 1)} من ${AR(L.order.length)} — نقاط هذه الجولة ${AR(L.pts)}</p></div><div style="width:110px;height:120px">${CHAR.owl()}</div></div>
+  <div class="lib-page"><p style="margin:0;font-weight:800;color:var(--blueD)">${roles ? 'اختر كل كلمة، ثم حدّد موقعها الإعرابي، وللأسماء علامة إعرابها:' : 'اختر كل اسم، ثم حدّد علامة إعرابه:'}</p>
+   <div class="lib-words" id="lWords"></div>
+   ${roles ? `<p class="pal-t">الموقع الإعرابي</p><div class="palette" id="lRoles">${ROLES.map(x => `<button data-r="${x}">${x}</button>`).join('')}</div>` : ''}
+   <p class="pal-t">علامة الإعراب</p><div class="palette sg" id="lSigns">${SIGNS.map(x => `<button data-g="${x}">${x}</button>`).join('')}</div>
+   <div class="row-btns" style="margin-top:14px"><button class="btn green" id="lCheck">تحقّق من إجابتي</button><button class="btn blue hidden" id="lNext">الجملة التالية</button></div><div id="lMsg" style="text-align:center;font-weight:800;margin-top:8px;min-height:26px"></div></div>`;
+  libDraw();
+  if (roles) $('lRoles').querySelectorAll('[data-r]').forEach(x => x.onclick = () => { if (L.checked || L.act < 0) return; sfx('click'); L.sel[L.act].r = x.dataset.r; if (NOSIGN.includes(x.dataset.r)) L.sel[L.act].g = ''; if (libDone(s[L.act], L.sel[L.act])) libAdvance(); libDraw(); });
+  $('lSigns').querySelectorAll('[data-g]').forEach(x => x.onclick = () => { if (L.checked || L.act < 0) return; const w = s[L.act], v = L.sel[L.act]; if (L.b >= 2 && NOSIGN.includes(v.r)) return; sfx('click'); v.g = x.dataset.g; if (libDone(w, v)) libAdvance(); libDraw(); });
+  $('lCheck').onclick = libCheck; $('lNext').onclick = () => { L.i++; libQ(); };
+}
+function libAdvance() { const L = LIBS; const s = LIB[L.b][L.order[L.i]]; const n = s.length; for (let k = 1; k <= n; k++) { const j = (L.act + k) % n; if (!libDone(s[j], L.sel[j])) { L.act = j; return; } } }
+function libDraw() {
+  const L = LIBS; const s = LIB[L.b][L.order[L.i]];
+  $('lWords').innerHTML = s.map((w, k) => {
+    const v = L.sel[k];
+    if (!libGraded(w)) return `<span class="lw fixed"><b>${esc(w[0])}</b><span class="tg">${w[1]}</span></span>`;
+    let cls = k === L.act && !L.checked ? 'act' : ''; let ans = '';
+    if (L.checked) { const ok = libOk(w, v); cls = ok ? 'ok' : 'no'; if (!ok) ans = `<span class="ans">${L.b >= 2 ? w[1] + (w[2] ? ' — ' : '') : ''}${w[2] || ''}</span>`; }
+    const showSign = L.b < 2 || !NOSIGN.includes(v.r);
+    return `<button class="lw ${cls}" data-w="${k}"><b>${esc(w[0])}</b>${L.b >= 2 ? `<span class="tg ${v.r ? 'set' : ''}">${v.r || 'الموقع؟'}</span>` : ''}${showSign ? `<span class="tg sgt ${v.g ? 'set' : ''}">${v.g || 'العلامة؟'}</span>` : ''}${ans}</button>`;
+  }).join('');
+  $('lWords').querySelectorAll('[data-w]').forEach(x => x.onclick = () => { if (L.checked) return; L.act = +x.dataset.w; libDraw(); });
+  const v = L.sel[L.act] || {};
+  if ($('lRoles')) $('lRoles').querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', v.r === x.dataset.r));
+  $('lSigns').querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', v.g === x.dataset.g));
+  $('lSigns').classList.toggle('dim', L.b >= 2 && NOSIGN.includes(v.r));
+}
+function libCheck() {
+  const L = LIBS; if (L.checked) return; const s = LIB[L.b][L.order[L.i]];
+  if (s.some((w, k) => !libDone(w, L.sel[k]))) { $('lMsg').textContent = L.b >= 2 ? 'أكمل الموقع والعلامة لكل الكلمات أولًا' : 'حدّد علامة كل اسم أولًا'; return; }
+  L.checked = true; const gr = s.filter(w => libGraded(w)); const got = s.filter((w, k) => libGraded(w) && libOk(w, L.sel[k])).length; L.pts += got;
+  const key = L.b + '-' + L.order[L.i];
+  saveMe(r => { r.lib.pts[key] = Math.max(r.lib.pts[key] || 0, got); });
+  sfx(got === gr.length ? 'ok' : 'no');
+  $('lMsg').innerHTML = got === gr.length ? `<span style="color:#B8F0A8">إعراب متقن! +${AR(got)}</span>` : `<span style="color:#FFC48A">+${AR(got)} من ${AR(gr.length)} — انظر التصويب تحت الكلمات</span>`;
+  const desc = (w, v) => w[0] + ': ' + (L.b >= 2 ? (v ? v.r : w[1]) + ' ' : '') + ((v ? v.g : w[2]) ? '(' + (v ? v.g : w[2]) + ')' : '');
+  L.rev.push({ q: s.map(w => w[0]).join(' '), a: s.filter(w => libGraded(w)).map(w => desc(w)).join(' • '), ok: got === gr.length, u: s.map((w, k) => libGraded(w) ? desc(w, L.sel[k]) : '').filter(Boolean).join(' • ') });
+  $('lCheck').classList.add('hidden'); $('lNext').classList.remove('hidden'); if (L.i + 1 >= L.order.length) $('lNext').textContent = 'إنهاء الكتاب';
+  libDraw();
+}
+function libEnd(quit) {
+  if (!LIBS) return; const L = LIBS; LIBS = null; const r = rec(ME.sid, ME.name); const tot = libBook(r, L.b);
+  const opened = tot >= 20 && L.b < 4;
+  sfx(tot >= 20 ? 'win' : 'lose');
+  resultModal({ title: quit ? 'أُغلق الكتاب' : opened ? 'فُتح كتاب جديد!' : tot >= 20 ? 'أتممت المكتبة كلها!' : 'واصل القراءة', big: '📚 ' + AR(tot) + '/٢٠', line: `نقاط هذه الجولة ${AR(L.pts)} — مجموع ${BOOKN[L.b]}: ${AR(tot)} (تُحسب أفضل نتيجة لكل جملة)`, who: CHAR.owl(), list: L.rev, replay: () => libOpen(L.b) });
+  const g = $('mbox').querySelector('#mGames'); g.textContent = 'رفّ الكتب'; g.onclick = () => { closeModal(); libShelf(); };
+}
+
+/* =====================================================================
+   تقدّم الفرسان
+   ===================================================================== */
+function renderProg() {
+  $('netNote').innerHTML = FB.on ? '<span class="dot on"></span> متصل: ترى تقدّم زملائك مباشرة، والنقطة الخضراء تعني أن الفارس داخل اللعبة الآن — اضغط «ادعُه» لتحدّيه في شدّ الحبل.' : 'تعرض اللوحة التقدّم المحفوظ على هذا الجهاز. لعرض تقدّم الزملاء على أجهزتهم وإرسال الدعوات، يربط المعلم اللعبة بقاعدة بيانات من «الإعدادات ← إعدادات المعلم».';
+  const rows = allNames().map(n => { const sid = sidOf(n); const L = LOCAL[sid], R = REMOTE[sid]; const r = R && (!L || (R.last || 0) > (L.last || 0)) ? R : L; return { n, sid, r, xp: xpOf(r) }; });
+  rows.sort((a, b) => (b.sid === ME?.sid) - (a.sid === ME?.sid) || b.xp - a.xp);
+  $('plist').innerHTML = rows.map(({ n, sid, r, xp }) => {
+    const on = FB.on && online(sid); const me = ME && sid === ME.sid; const lb = r ? [0, 1, 2, 3, 4].filter(b => (b === 0 || libBook(r, b - 1) >= 20) && libBook(r, b) >= 20).length : 0;
+    const det = x => x ? x.xp.filter(v => v >= 10).length : 0;
+    return `<div class="pc ${me ? 'me' : ''}"><div class="top"><span class="av">${esc(n.trim()[0] || '؟')}</span><span class="nm">${esc(n)} ${on ? '<span class="dot on" title="في اللعبة الآن"></span>' : ''}<br><small style="color:var(--mut);font-weight:600">${on && PLAYERS[sid]?.where ? 'يلعب: ' + esc(PLAYERS[sid].where) : r && r.last ? 'آخر لعب: ' + new Date(r.last).toLocaleDateString('ar') : 'لم يلعب بعد'}</small></span><span class="xp">⭐ ${AR(xp)}</span></div>
+     <div class="xpbar" style="background:#e2e8f0"><i style="width:${Math.min(100, xp / 2.5)}%"></i></div>
+     <div class="badges"><span>الصياد ${AR(r?.hunter?.best || 0)}</span><span>شدّ الحبل ${AR(r?.tug?.wins || 0)} فوز</span><span>المهندس ${AR(r?.eng?.best || 0)}</span><span>محقق نحوي ${AR(det(r?.detN))}/٥</span><span>محقق إملائي ${AR(det(r?.detI))}/٥</span><span>كتب ${AR(lb)}/٥</span></div>
+     ${me ? '' : `<button class="inv" data-inv="${sid}" data-n="${esc(n)}" ${on ? '' : 'disabled'}>${on ? 'ادعُه إلى شدّ الحبل' : FB.on ? 'غير موجود في اللعبة الآن' : 'الدعوة تحتاج الاتصال'}</button>`}</div>`;
+  }).join('');
+  $('plist').querySelectorAll('[data-inv]').forEach(b => b.onclick = () => { sfx('click'); invite(b.dataset.inv, b.dataset.n); });
+}
+
+/* ---------- داخل منصة sedrazone ---------- */
+if (window.SZ) {
+  document.body.classList.add('sz');
+  FB.req = (m, p, b) => m === 'TEST' ? Promise.resolve(1) : SZ.req(m, p, b);
+  FB.listen = (k, p, cb) => { FB.stop(k); FB.srcs[k] = { close: SZ.listen(p, cb) }; };
+  SZ.ready(async m => {
+    SZN = m.names.slice(); fillNames(); $('nameSel').value = m.user.name; if (m.mute) SET.sfx = SET.music = false;
+    const sid = sidOf(m.user.name), r = await SZ.req('GET', 'progress/' + sid);
+    if (r && (!LOCAL[sid] || (r.last || 0) > (LOCAL[sid].last || 0))) LOCAL[sid] = r;
+    await FB.connect(); login(); renderBranches();
+    if (!m.room) { show('s-branch'); return; }
+    const R = m.room; S.branch = 'n'; S.lesson = 'all'; show('s-start', false);
+    if (R.role === 'h') {
+      const qs = pool('n', 'all').concat(pool('i', 'all')), pick = []; for (const lv of [1, 2, 3]) pick.push(...shuffle(qs.filter(q => q[1] === lv)).slice(0, lv === 3 ? 4 : 3));
+      const d = { q: pick.map(q => MCQ.indexOf(q)), idx: 0, rope: 0, sb: 0, sr: 0 };
+      await SZ.req('PATCH', 'rooms/' + R.rid, d); startOnlineTug(R.rid, 'h', { ...d, hostName: R.names.h, guestName: R.names.g });
+    } else { let ok = false; const stop = SZ.listen('rooms/' + R.rid, d => { if (ok || !d || !d.q) return; ok = true; setTimeout(() => stop(), 0); startOnlineTug(R.rid, 'g', { ...d, hostName: R.names.h, guestName: R.names.g }); }); }
+  });
+  SZ.hello();
+}
+
+/* ---------- البدء ---------- */
+$('knightArt').innerHTML = CHAR.knight(); $('boatArt').innerHTML = dhow(); $('hDhow').innerHTML = dhow();
+fillNames(); applySet(); setNet(); show('s-start', false); if (!window.SZ) FB.connect();
+document.addEventListener('pointerdown', () => ac(), { once: true });
+}
+
+</script>
+</body>
+</html>
